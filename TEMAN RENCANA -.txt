@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>TEMAN RENCANA — Mesin Waktu GenRe (17–24 Tahun) · Arutala Adiwangsa, Duta GenRe DIY 2027</title>
+<style>
+  :root {
+    --cream: #fdfaf3;
+    --surface: #f5efe2;
+    --well: #ebe2d0;
+    --ink: #2c2a29;
+    --ink-soft: #5c5650;
+    --teal: #2e7a78;
+    --teal-dark: #235f5d;
+    --teal-soft: #e0f1ef;
+    --gold: #d99b26;
+    --gold-soft: #fbf0d3;
+    --gold-deep: #855a08;
+    --coral: #b85348;
+    --coral-soft: #f9e4e1;
+    --sky: #4a82a8;
+    --sky-soft: #e3eff7;
+    --lav: #73609e;
+    --lav-soft: #edeaf5;
+    --shadow: 0 10px 24px rgba(44, 42, 41, 0.14);
+    --radius: 16px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #232827;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.46;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .hidden { display: none !important; }
+
+  h1, h2, h3, .serif {
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  canvas.full-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  /* ============================================================
+     1. FIXED #topNav (direct child of <body>, z-index: 9000)
+     ============================================================ */
+  #topNav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9000;
+    height: 54px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: rgba(44, 42, 41, 0.97);
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+    pointer-events: auto;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--cream);
+    font-family: inherit;
+    pointer-events: auto;
+  }
+  .nav-brand-text {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    pointer-events: auto;
+  }
+
+  .nav-btn {
+    pointer-events: auto;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: var(--cream);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nav-btn:active { transform: translateY(1px); }
+  .nav-btn-teal { background: var(--teal-soft); color: var(--teal-dark); }
+  .nav-btn-gold { background: var(--gold); color: var(--ink); }
+
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #8a837c;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .sync-dot.ok { background: #22a06b; }
+  .sync-dot.pending { background: #e59a1a; }
+
+  .count-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 900;
+  }
+
+  @media (max-width: 480px) {
+    .nav-brand-text { display: none; }
+    .nav-btn { padding: 0 8px; font-size: 10.5px; }
+  }
+
+  /* ============================================================
+     2. TOP-LEVEL MODALS (#modalCheatsheet & #modalPetaSuara)
+     ============================================================ */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(25, 23, 22, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    pointer-events: none;
+  }
+  .modal-backdrop.is-open {
+    display: flex !important;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 660px;
+    max-height: 88vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--cream);
+    border: 2.5px solid var(--ink);
+    border-radius: 20px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    display: flex;
+    flex-direction: column;
+    pointer-events: auto;
+  }
+
+  .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--cream);
+    border-bottom: 2px solid var(--well);
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-radius: 17px 17px 0 0;
+  }
+  .modal-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .modal-header h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .modal-header p { margin: 0; font-size: 11px; font-weight: 700; color: var(--teal); }
+  .modal-close {
+    min-height: 36px;
+    min-width: 36px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 2px solid var(--ink);
+    background: var(--coral-soft);
+    color: var(--coral);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .modal-body {
+    padding: 14px 14px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  /* ============================================================
+     3. SCREENS, CARDS, BUTTONS & INPUTS
+     ============================================================ */
+  .screen-layer {
+    position: absolute;
+    inset: 0;
+    padding: 62px 12px max(16px, env(safe-area-inset-bottom)) 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    z-index: 40;
+    background: rgba(34, 30, 26, 0.5);
+  }
+  .screen-layer.align-top { align-items: flex-start; }
+
+  .panel {
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100dvh - 78px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--cream);
+    border: 2.5px solid var(--ink);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 6px 0 rgba(44, 42, 41, 0.22), var(--shadow);
+  }
+  .ending-stack {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 28px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 2px solid var(--well);
+    border-radius: var(--radius);
+    padding: 13px;
+  }
+  .card-white { background: #ffffff; border: 2px solid var(--well); border-radius: var(--radius); padding: 13px; }
+  .card-gold { background: var(--gold-soft); border: 2px solid var(--gold); border-radius: var(--radius); padding: 12px; }
+  .card-teal { background: var(--teal-soft); border: 2px solid var(--teal); border-radius: var(--radius); padding: 12px; }
+  .card-coral { background: var(--coral-soft); border: 2px solid var(--coral); border-radius: var(--radius); padding: 12px; }
+  .card-sky { background: var(--sky-soft); border: 2px solid var(--sky); border-radius: var(--radius); padding: 12px; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1.8px solid var(--ink);
+    font-size: 11px;
+    font-weight: 800;
+    background: #fff;
+  }
+  .pill-gold { background: var(--gold-soft); color: var(--gold-deep); }
+  .pill-teal { background: var(--teal-soft); color: var(--teal-dark); }
+  .pill-coral { background: var(--coral-soft); color: var(--coral); }
+  .pill-sky { background: var(--sky-soft); color: #204f70; }
+  .pill-lav { background: var(--lav-soft); color: #473670; }
+
+  .btn {
+    min-height: 44px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(44, 42, 41, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s ease;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(44, 42, 41, 0.22); }
+  .btn-block { width: 100%; }
+  .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+  .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal-dark); }
+  .btn-gold { background: var(--gold); color: var(--ink); }
+  .btn-coral { background: var(--coral); color: #fff; }
+  .btn-cream { background: #fff; color: var(--ink); border-color: var(--well); }
+
+  .tab-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .tab-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 6px; }
+  .tab-btn {
+    min-height: 38px;
+    padding: 4px 6px;
+    border-radius: 10px;
+    border: 2px solid var(--well);
+    background: #fff;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--ink-soft);
+  }
+  .tab-btn.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+  .field-label { display: block; font-size: 11.5px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+  .field-input, .field-select, .field-textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: #fff;
+    border: 1.8px solid var(--well);
+    border-radius: 11px;
+    padding: 8px 10px;
+    outline: none;
+  }
+  .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--teal); }
+  .field-textarea { min-height: 86px; resize: vertical; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* ============================================================
+     4. SCREEN 1: OPENING
+     ============================================================ */
+  #opening-screen { position: absolute; inset: 0; z-index: 35; overflow: hidden; }
+  .opening-ui {
+    position: absolute;
+    inset: 0;
+    padding: 68px 16px max(22px, env(safe-area-inset-bottom)) 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .opening-head { text-align: center; max-width: 560px; margin-top: 1vh; }
+  .opening-eyebrow {
+    font-size: clamp(12px, 2.8vw, 15px);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  }
+  .opening-title {
+    margin: 4px 0 6px 0;
+    font-size: clamp(28px, 7vw, 48px);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--cream);
+    text-shadow: 0 3px 0 #704b09, 0 10px 22px rgba(0, 0, 0, 0.62);
+  }
+  .opening-sub {
+    margin: 0 0 8px 0;
+    font-size: clamp(12px, 2.8vw, 14.5px);
+    font-weight: 700;
+    color: var(--surface);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.72);
+  }
+  .opening-cta {
+    width: 100%;
+    max-width: 390px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn-hero {
+    pointer-events: auto;
+    width: 100%;
+    min-height: 52px;
+    border-radius: 15px;
+    border: 2.5px solid var(--ink);
+    background: linear-gradient(180deg, #f3ca67 0%, #d99b26 100%);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--ink), 0 0 22px rgba(217, 155, 38, 0.48);
+  }
+  .btn-hero:active { transform: translateY(2px); }
+  .opening-sec-row { display: flex; gap: 8px; pointer-events: auto; }
+  .btn-ghost-dark {
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(253, 250, 243, 0.6);
+    background: rgba(44, 42, 41, 0.65);
+    color: var(--cream);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ============================================================
+     5. QUIZ, MATERI, AVATAR & CATALYST CARDS
+     ============================================================ */
+  .choice-btn {
+    width: 100%;
+    min-height: 46px;
+    text-align: left;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 9px 11px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+  .choice-ltr {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: var(--cream);
+    font-size: 12px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .slide-progress { height: 8px; background: var(--well); border-radius: 999px; overflow: hidden; margin: 7px 0; }
+  .slide-progress-fill { height: 100%; background: var(--teal); transition: width 0.25s ease; }
+  .slide-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+  .slide-dot { width: 24px; height: 9px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--well); cursor: pointer; padding: 0; }
+  .slide-dot.active { background: var(--gold); width: 38px; }
+
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+  .skill-chip { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; border: 1.5px solid var(--well); background: #fff; }
+
+  .avatar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 12px 0; }
+  .av-card {
+    background: #fff; border: 2px solid var(--well); border-radius: 13px;
+    padding: 6px 4px; text-align: center; cursor: pointer; font-family: inherit;
+  }
+  .av-card.selected { background: var(--teal-soft); border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal); }
+  .av-card svg { width: 52px; height: 58px; display: block; margin: 0 auto 2px auto; }
+  @keyframes bob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-2.5px);} }
+  .av-card.selected svg { animation: bob 2s ease-in-out infinite; }
+
+  .kat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 6px 0 12px 0; }
+  .kat-card {
+    background: #fff; border: 2px solid var(--well); border-radius: 12px;
+    padding: 8px; text-align: left; cursor: pointer; font-family: inherit;
+    display: flex; align-items: flex-start; gap: 7px; font-size: 11px; line-height: 1.25;
+  }
+  .kat-card.selected { background: var(--gold-soft); border-color: var(--gold-deep); box-shadow: 0 0 0 2px var(--gold); }
+  .kat-ico {
+    width: 30px; height: 30px; border-radius: 9px; background: var(--surface);
+    border: 1.5px solid var(--well); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* ============================================================
+     6. MAP HUD, STEPPER, MINI-MAP & TOUCH CONTROLS
+     ============================================================ */
+  #hud {
+    position: fixed;
+    top: 58px; left: 8px; right: 8px; z-index: 25;
+    display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+  }
+  .hud-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .hud-left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .hud-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .hud-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 440px; }
+  .stat-box { background: rgba(253, 250, 243, 0.96); border: 2px solid var(--ink); border-radius: 9px; padding: 3px 5px; }
+  .stat-box.zero { background: var(--coral-soft); border-color: var(--coral); }
+  .stat-head { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 800; }
+  .stat-segs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin-top: 2px; }
+  .seg { height: 5px; border-radius: 2px; background: var(--well); }
+  .seg.on { background: var(--teal); }
+  .seg.on.low { background: var(--coral); }
+
+  .minimap-box { flex-shrink: 0; background: rgba(253, 250, 243, 0.96); border: 2px solid var(--ink); border-radius: 11px; padding: 3px; }
+  #minimap-canvas { display: block; width: 84px; height: 104px; border-radius: 7px; }
+
+  #stepper-pill {
+    background: rgba(253, 250, 243, 0.96); border: 2px solid var(--ink);
+    border-radius: 12px; padding: 5px 8px; max-width: 520px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .stepper-dots { display: flex; align-items: center; gap: 2px; overflow-x: auto; }
+  .s-dot {
+    min-width: 21px; height: 21px; border-radius: 999px; border: 1.8px solid var(--ink);
+    font-size: 9.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--well); color: var(--ink-soft); flex-shrink: 0;
+  }
+  .s-dot.done { background: var(--teal); color: #fff; }
+  .s-dot.active { background: var(--gold); color: var(--ink); animation: bob 1s infinite; }
+  .s-line { flex: 1; min-width: 4px; height: 3px; background: var(--well); border-radius: 99px; }
+  .s-line.done { background: var(--teal); }
+  .s-line.active { background: var(--gold); }
+  .obj-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; }
+
+  #bottom-controls {
+    position: fixed;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 12px; right: 12px; z-index: 26;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; pointer-events: none;
+  }
+  .dpad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 3px; pointer-events: none; }
+  .dpad button {
+    pointer-events: auto; border-radius: 11px; border: 2px solid var(--ink);
+    background: rgba(253, 250, 243, 0.9); font-size: 17px; font-weight: 900;
+    color: var(--ink); cursor: pointer; touch-action: none;
+  }
+  .dpad button.active { background: var(--gold); }
+  #btn-autowalk {
+    pointer-events: auto; min-height: 44px; padding: 8px 13px; border-radius: 999px;
+    border: 2.5px solid var(--ink); background: var(--gold); color: var(--ink);
+    font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 var(--ink); max-width: 175px; line-height: 1.15;
+  }
+  #btn-aksi {
+    pointer-events: auto; width: 66px; height: 66px; border-radius: 999px;
+    border: 3px solid var(--ink); background: rgba(253, 250, 243, 0.94);
+    font-family: inherit; font-size: 11.5px; font-weight: 900; color: var(--ink);
+    box-shadow: 0 4px 0 var(--ink); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer; touch-action: none;
+  }
+  #btn-aksi.near { background: var(--gold); animation: bob 0.8s infinite; }
+
+  .delta-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 9px; border-radius: 9px; border: 1.8px solid var(--ink);
+    font-size: 12px; font-weight: 800;
+  }
+  .d-pos { background: var(--teal-soft); color: var(--teal-dark); }
+  .d-neg { background: var(--coral-soft); color: var(--coral); }
+  .d-zero { background: var(--well); color: var(--ink-soft); }
+
+  .tahu-box {
+    background: var(--gold-soft); border: 2px solid var(--ink);
+    border-left: 5px solid var(--gold); border-radius: 12px;
+    padding: 9px 11px; font-size: 12.2px; line-height: 1.44; margin: 9px 0;
+  }
+
+  /* Ending Cards */
+  .polaroid-card {
+    background: #fff; border: 2.5px solid var(--ink);
+    border-radius: 18px; padding: 14px; box-shadow: 0 6px 0 rgba(44, 42, 41, 0.16);
+  }
+  .ruang-cerita-card {
+    background: #fdfbf7; border: 2px solid var(--well);
+    border-radius: 20px; padding: 16px; box-shadow: var(--shadow);
+  }
+  .rc-header { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 12px; }
+  .sla-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 6px; }
+  .sla-table th, .sla-table td { border: 1.5px solid var(--well); padding: 7px 8px; text-align: left; vertical-align: top; }
+  .sla-table th { background: var(--surface); font-weight: 800; }
+
+  pre.code-box {
+    background: #232827; color: #f5efe2; border-radius: 12px;
+    padding: 10px 12px; font-size: 11px; line-height: 1.42;
+    overflow-x: auto; margin: 6px 0; white-space: pre;
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 124px; left: 50%; transform: translateX(-50%);
+    z-index: 10500; background: var(--ink); color: var(--cream);
+    border: 2px solid var(--gold); border-radius: 12px;
+    padding: 8px 14px; font-size: 12px; font-weight: 700;
+    max-width: min(92vw, 420px); text-align: center; pointer-events: none;
+  }
+  @media (max-width: 440px) {
+    #minimap-canvas { width: 70px; height: 88px; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =================================================================
+     INLINE SVG ASSETS: SALAM GENRE HAND & BESPECTACLED PEER COUNSELOR
+     ================================================================= -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden;" aria-hidden="true">
+  <defs>
+    <symbol id="salamGenreSvg" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="#fbf0d3" stroke="#d99b26" stroke-width="5"/>
+      <circle cx="50" cy="50" r="39" fill="#fdfaf3" opacity="0.72"/>
+      <rect x="37" y="75" width="26" height="11" rx="4" fill="#2c2a29"/>
+      <rect x="44" y="15" width="9.2" height="42" rx="4.6" fill="#f3c49d" stroke="#2c2a29" stroke-width="2.6"/>
+      <rect x="53.2" y="20" width="9.2" height="37" rx="4.6" fill="#f3c49d" stroke="#2c2a29" stroke-width="2.6"/>
+      <rect x="62.4" y="28" width="8.6" height="31" rx="4.3" fill="#f3c49d" stroke="#2c2a29" stroke-width="2.6"/>
+      <path d="M31 58 Q32 43 45 43 L64 43 Q71 43 70 57 Q69 75 56 77 L44 77 Q33 76 31 58 Z"
+            fill="#f3c49d" stroke="#2c2a29" stroke-width="2.6" stroke-linejoin="round"/>
+      <line x1="53.2" y1="25" x2="53.2" y2="50" stroke="#2c2a29" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="62.4" y1="32" x2="62.4" y2="52" stroke="#2c2a29" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="34" cy="46" r="12.5" fill="#f3c49d" stroke="#2c2a29" stroke-width="2.6"/>
+      <circle cx="34" cy="46" r="6.2" fill="#fdfaf3" stroke="#2c2a29" stroke-width="2.4"/>
+    </symbol>
+    <symbol id="counselorSvg" viewBox="0 0 80 80">
+      <circle cx="40" cy="40" r="36" fill="#f5efe2" stroke="#ebe2d0" stroke-width="2"/>
+      <path d="M62 18 l1.8 4 4 1.8 -4 1.8 -1.8 4 -1.8-4 -4-1.8 4-1.8z" fill="#d99b26"/>
+      <circle cx="17" cy="24" r="2.2" fill="#d99b26"/>
+      <path d="M18 68 Q18 51 40 51 Q62 51 62 68 Z" fill="#fdfaf3" stroke="#2c2a29" stroke-width="2.2"/>
+      <path d="M19 68 Q20 52 33 52 L37 68 Z" fill="#2e7a78" stroke="#2c2a29" stroke-width="1.8"/>
+      <path d="M61 68 Q60 52 47 52 L43 68 Z" fill="#2e7a78" stroke="#2c2a29" stroke-width="1.8"/>
+      <circle cx="52" cy="60" r="2.8" fill="#d99b26" stroke="#2c2a29" stroke-width="1"/>
+      <circle cx="40" cy="36" r="17" fill="#f4c59e" stroke="#2c2a29" stroke-width="2.2"/>
+      <path d="M23 34 Q23 16 40 16 Q57 16 57 34 Q49 24 40 25 Q31 24 23 34 Z" fill="#3a322d" stroke="#2c2a29" stroke-width="2"/>
+      <circle cx="33.5" cy="37" r="5.5" fill="#fff" fill-opacity="0.35" stroke="#2c2a29" stroke-width="1.8"/>
+      <circle cx="46.5" cy="37" r="5.5" fill="#fff" fill-opacity="0.35" stroke="#2c2a29" stroke-width="1.8"/>
+      <line x1="39" y1="37" x2="41" y2="37" stroke="#2c2a29" stroke-width="1.8"/>
+      <circle cx="33.5" cy="37" r="1.8" fill="#2c2a29"/>
+      <circle cx="46.5" cy="37" r="1.8" fill="#2c2a29"/>
+      <path d="M36.5 45 Q40 48.2 43.5 45" fill="none" stroke="#2c2a29" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- =================================================================
+     ALWAYS-CLICKABLE #topNav (direct child of <body>, z-index: 9000)
+     ================================================================= -->
+<header id="topNav">
+  <button type="button" id="btnBrandHome" class="nav-brand" title="Kembali ke Opening">
+    <svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><use href="#salamGenreSvg"></use></svg>
+    <span class="nav-brand-text">TEMAN RENCANA</span>
+  </button>
+  <div class="nav-actions">
+    <button type="button" id="btnOpenCheatsheet" class="nav-btn nav-btn-teal">Cheatsheet GenRe</button>
+    <button type="button" id="btnOpenPetaSuara" class="nav-btn nav-btn-gold">
+      <span>Peta Suara</span>
+      <span id="navCount" class="count-pill">0</span>
+    </button>
+    <button type="button" id="btnOpenSync" class="nav-btn" title="Pengaturan Sync Google Sheets">
+      <span id="navSyncDot" class="sync-dot"></span>
+      <span>Sync</span>
+    </button>
+  </div>
+</header>
+
+<div id="app">
+  <!-- PURE 2D RPG WORLD CANVAS -->
+  <canvas id="game-canvas" class="full-canvas"></canvas>
+
+  <!-- SCREEN 1: OPENING -->
+  <section id="opening-screen">
+    <canvas id="openingCanvas" class="full-canvas"></canvas>
+    <div class="opening-ui">
+      <div class="opening-head">
+        <div class="opening-eyebrow">Welcome to</div>
+        <h1 class="opening-title">TEMAN RENCANA</h1>
+        <p class="opening-sub">Mesin Waktu GenRe · Edisi 17–24 Tahun</p>
+        <div id="openingSessionBadge" class="hidden" style="margin-top:6px;"></div>
+      </div>
+      <div class="opening-cta">
+        <button type="button" id="btnStartFlow" class="btn-hero">Mulai Perjalanan ➜</button>
+        <div class="opening-sec-row">
+          <button type="button" id="btnDirectMateri" class="btn-ghost-dark">Langsung ke Materi</button>
+          <button type="button" id="btnAudioToggle" class="btn-ghost-dark">🔇 Putar Suara</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: PRE-TEST KILAT -->
+  <section id="pretest-screen" class="screen-layer hidden">
+    <div class="panel" id="pretest-body"></div>
+  </section>
+
+  <!-- SCREEN 3: MATERI SOSIALISASI GENRE (5 SLIDE) -->
+  <section id="materi-screen" class="screen-layer hidden">
+    <div class="panel" id="materi-body"></div>
+  </section>
+
+  <!-- SCREEN 4: PILIH KARAKTER, KATALIS & PROFIL ANONIM -->
+  <section id="setup-screen" class="screen-layer hidden">
+    <div class="panel" id="setup-body"></div>
+  </section>
+
+  <!-- SCREEN 5: MAP HUD & TOUCH CONTROLS -->
+  <div id="hud" class="hidden">
+    <div class="hud-top-row">
+      <div class="hud-left">
+        <div class="hud-chips">
+          <span id="hud-orb" class="pill pill-gold">Orb 0/12</span>
+          <span id="hud-kat" class="pill pill-teal">Katalis Siap</span>
+          <button type="button" id="btnHudMute" class="pill" style="pointer-events:auto;cursor:pointer;">🔇</button>
+        </div>
+        <div id="hud-bars" class="hud-bars"></div>
+      </div>
+      <div class="minimap-box" title="Mini-Map">
+        <canvas id="minimap-canvas" width="84" height="104"></canvas>
+      </div>
+    </div>
+    <div id="stepper-pill">
+      <div id="stepper-dots" class="stepper-dots"></div>
+      <div class="obj-meta">
+        <span id="obj-title">Tujuan: Pos 1 · 17 th</span>
+        <span id="obj-dist" style="color:var(--teal);">Ikuti garis emas</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="bottom-controls" class="hidden">
+    <div class="dpad" aria-label="D-Pad">
+      <div></div><button type="button" data-dir="up">▲</button><div></div>
+      <button type="button" data-dir="left">◀</button><div></div><button type="button" data-dir="right">▶</button>
+      <div></div><button type="button" data-dir="down">▼</button><div></div>
+    </div>
+    <button type="button" id="btn-autowalk">Jalan ke Pos Berikutnya</button>
+    <button type="button" id="btn-aksi">
+      <span style="font-size:19px;line-height:1;">!</span><span>Aksi</span>
+    </button>
+  </div>
+
+  <!-- SCENARIO MODAL -->
+  <div id="scenario-overlay" class="screen-layer hidden" style="align-items:flex-end;background:rgba(28,26,24,0.46);">
+    <div class="panel" id="scenario-body"></div>
+  </div>
+
+  <!-- SCREEN 6: POST-TEST KILAT -->
+  <section id="posttest-screen" class="screen-layer hidden">
+    <div class="panel" id="posttest-body"></div>
+  </section>
+
+  <!-- SCREEN 7: NEW ENDING SCREEN -->
+  <section id="ending-screen" class="screen-layer align-top hidden">
+    <div class="ending-stack" id="ending-body"></div>
+  </section>
+
+  <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+</div>
+
+<!-- =================================================================
+     #modalCheatsheet (DIRECT CHILD OF <body>, z-index: 10000)
+     ================================================================= -->
+<div id="modalCheatsheet" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><use href="#salamGenreSvg"></use></svg>
+        <div>
+          <h2>Cheatsheet GenRe</h2>
+          <p>Ringkasan saku Bangga Kencana &amp; rujukan aman</p>
+        </div>
+      </div>
+      <button type="button" class="modal-close" data-close="modalCheatsheet">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="tab-row-2">
+        <button type="button" class="tab-btn active" id="csTab1">Inti GenRe &amp; Bangga Kencana</button>
+        <button type="button" class="tab-btn" id="csTab2">Gizi, GESI &amp; Rujukan Aman</button>
+      </div>
+      <div id="csBody1"></div>
+      <div id="csBody2" class="hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!-- =================================================================
+     #modalPetaSuara (DIRECT CHILD OF <body>, z-index: 10000)
+     ================================================================= -->
+<div id="modalPetaSuara" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><use href="#salamGenreSvg"></use></svg>
+        <div>
+          <h2>Peta Suara Remaja DIY</h2>
+          <p>Data agregat anonim — tanpa teks refleksi pribadi</p>
+        </div>
+      </div>
+      <button type="button" class="modal-close" data-close="modalPetaSuara">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="tab-row-3">
+        <button type="button" class="tab-btn active" id="psTabGrafik">Grafik Agregat</button>
+        <button type="button" class="tab-btn" id="psTabSync">Sync Sheets</button>
+        <button type="button" class="tab-btn" id="psTabSla">SLA &amp; Etika</button>
+      </div>
+      <div id="psBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// =====================================================================
+// 1. CONFIGURABLE GOOGLE SHEETS & COUNSELING SETTINGS
+// =====================================================================
+const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxF_-pULMQBtEPYSC5znYx5hlYBtuYBY6JFnNc9sYM09blkyJmImF7ug5wQdJzv3BaN/exec";
+const DEFAULT_ACCESS_CODE = "SESI-TEMAN-RENCANA";
+const DEFAULT_SESSION_CODE = "";
+const DEFAULT_PRIVATE_CHANNEL_URL = "https://wa.me/628872990703";
+
+const LS_CONFIG_KEY = "teman_rencana_config_v1";
+const LS_AGG_KEY = "teman_rencana_aggregate_v2";
+const LS_QUEUE_KEY = "teman_rencana_sync_queue_v1";
+const LS_NOTES_KEY = "teman_rencana_refleksi_lokal_v1";
+
+const WORLD_W = 1200;
+const WORLD_H = 1500;
+
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw);
+  } catch (e) { return fallback; }
+}
+function writeJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+function loadConfig() {
+  const saved = readJSON(LS_CONFIG_KEY, {});
+  let urlSesi = "";
+  try {
+    const params = new URLSearchParams(window.location.search);
+    urlSesi = (params.get("sesi") || "").trim();
+  } catch (e) {}
+  return {
+    webhookUrl: (saved.webhookUrl || DEFAULT_SHEETS_WEBHOOK_URL).trim(),
+    accessCode: (saved.accessCode || DEFAULT_ACCESS_CODE).trim() || DEFAULT_ACCESS_CODE,
+    sessionCode: urlSesi || (saved.sessionCode || DEFAULT_SESSION_CODE).trim(),
+    privateChannelUrl: (saved.privateChannelUrl || DEFAULT_PRIVATE_CHANNEL_URL).trim()
+  };
+}
+
+let CONFIG = loadConfig();
+const IS_ADMIN = (() => {
+  try {
+    return new URLSearchParams(window.location.search).get("admin") === "1";
+  } catch (e) { return false; }
+})();
+
+const APPS_SCRIPT_SNIPPET = `function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Rekap');
+    var data = JSON.parse(e.postData.contents);
+    if (data.kodeAkses !== '${DEFAULT_ACCESS_CODE}') {
+      return ContentService.createTextOutput('Ignored');
+    }
+    sheet.appendRow([
+      new Date(),
+      String(data.eventType || ''),
+      String(data.sessionId || ''),
+      String(data.kodeLokasi || 'Umum').slice(0, 40),
+      String(data.usia || ''),
+      String(data.lingkungan || ''),
+      data.preScore ?? '',
+      data.postScore ?? '',
+      String(data.pilihanPos || ''),
+      String(data.tagTopik || ''),
+      data.mental ?? '',
+      data.masaDepan ?? '',
+      data.dompet ?? '',
+      data.kesehatanRelasi ?? ''
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput('Error');
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+// =====================================================================
+// 2. CANVAS HELPERS: SALAM GENRE HAND & SORA STAR-LANTERN
+// =====================================================================
+function roundRectPath(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y); c.lineTo(x + w - r, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r);
+  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
+}
+
+function drawSalamGenreHand(ctx, x, y, size = 1, pulse = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+
+  const halo = ctx.createRadialGradient(0, 0, 10, 0, 0, 72 + pulse * 8);
+  halo.addColorStop(0, "rgba(217, 155, 38, 0.5)");
+  halo.addColorStop(0.65, "rgba(251, 240, 211, 0.2)");
+  halo.addColorStop(1, "rgba(217, 155, 38, 0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(0, 0, 72 + pulse * 8, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = "#fbf0d3"; ctx.strokeStyle = "#d99b26"; ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = "#2c2a29";
+  roundRectPath(ctx, -13, 24, 26, 11, 4); ctx.fill();
+
+  ctx.fillStyle = "#f3c49d"; ctx.strokeStyle = "#2c2a29"; ctx.lineWidth = 2.6;
+  roundRectPath(ctx, -6, -34, 9.2, 41, 4.6); ctx.fill(); ctx.stroke();
+  roundRectPath(ctx, 3.2, -29, 9.2, 36, 4.6); ctx.fill(); ctx.stroke();
+  roundRectPath(ctx, 12.4, -21, 8.6, 30, 4.3); ctx.fill(); ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(-18, 8);
+  ctx.quadraticCurveTo(-17, -6, -4, -6);
+  ctx.lineTo(14, -6);
+  ctx.quadraticCurveTo(21, -6, 20, 7);
+  ctx.quadraticCurveTo(19, 25, 6, 27);
+  ctx.lineTo(-6, 27);
+  ctx.quadraticCurveTo(-16, 26, -18, 8);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  ctx.lineWidth = 2.1;
+  ctx.beginPath();
+  ctx.moveTo(3.2, -24); ctx.lineTo(3.2, 1);
+  ctx.moveTo(12.4, -17); ctx.lineTo(12.4, 3);
+  ctx.stroke();
+
+  ctx.fillStyle = "#f3c49d"; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(-16, -4, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fdfaf3"; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.arc(-16, -4, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawSora(ctx, x, y, t, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 23);
+  g.addColorStop(0, "rgba(245, 205, 109, 0.8)");
+  g.addColorStop(1, "rgba(245, 205, 109, 0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, 23, 0, Math.PI * 2); ctx.fill();
+
+  // Tiny handle ring
+  ctx.strokeStyle = "#2c2a29"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, -16, 4, 0, Math.PI * 2); ctx.stroke();
+
+  // Star-lantern body
+  ctx.fillStyle = "#f5cd6d"; ctx.strokeStyle = "#2c2a29"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 === 0 ? 14 : 9.2;
+    const ang = (i * Math.PI) / 5 - Math.PI / 2;
+    const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  const blink = (t % 4.0) > 3.84;
+  ctx.fillStyle = "#2c2a29";
+  if (blink) {
+    ctx.fillRect(-5.5, -1, 3.6, 1.4); ctx.fillRect(1.9, -1, 3.6, 1.4);
+  } else {
+    ctx.beginPath();
+    ctx.arc(-3.8, -0.5, 1.8, 0, Math.PI * 2);
+    ctx.arc(3.8, -0.5, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = "#2c2a29"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(0, 1.5, 2.2, 0.12 * Math.PI, 0.88 * Math.PI); ctx.stroke();
+  ctx.restore();
+}
+
+// =====================================================================
+// 3. PROCEDURAL WEB AUDIO API (SOFT CHIMES, MUTED BY DEFAULT)
+// =====================================================================
+const SFX = {
+  ctx: null, muted: true,
+  ensure() {
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    } catch (e) {}
+  },
+  tone(freq, dur = 0.14, type = "sine", vol = 0.06, delay = 0) {
+    if (this.muted) return;
+    try {
+      this.ensure();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime + delay;
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  },
+  pop() { this.tone(540, 0.06, "triangle", 0.05); },
+  orb() { this.tone(660, 0.08, "sine", 0.06); this.tone(880, 0.13, "sine", 0.06, 0.05); },
+  good() { [523, 659, 784].forEach((f, i) => this.tone(f, 0.16, "triangle", 0.06, i * 0.07)); },
+  bump() { this.tone(180, 0.14, "triangle", 0.055); }
+};
+
+function toggleAudio() {
+  SFX.muted = !SFX.muted;
+  const label = SFX.muted ? "🔇 Putar Suara" : "🔊 Suara Aktif";
+  const b1 = document.getElementById("btnAudioToggle"); if (b1) b1.textContent = label;
+  const b2 = document.getElementById("btnHudMute"); if (b2) b2.textContent = SFX.muted ? "🔇" : "🔊";
+  if (!SFX.muted) SFX.orb();
+}
+
+// =====================================================================
+// 4. CURRICULUM & GAME DATA
+// =====================================================================
+const AGE_OPTS = ["17–18", "19–20", "21–22", "23–24"];
+const ENV_OPTS = ["SMA/SMK/MA", "Kampus/Mahasiswa", "Karang Taruna/Komunitas", "Pesantren", "Pekerja Awal"];
+const TOPIC_OPTS = [
+  "Mental & Stres", "Keuangan / Paylater / Judol", "Relasi & Batasan",
+  "Akademik & Karier", "Gizi & Kesehatan", "NAPZA / Vape",
+  "HIV/AIDS & Stigma", "Tekanan Nikah / Keluarga", "Lainnya"
+];
+
+const QUIZ_PRE = [
+  { q: "Urutan umum 5 Transisi Kehidupan Remaja mencakup melanjutkan sekolah, mencari kerja, hidup sehat (semua usia), persiapan berkeluarga, dan...", opts: ["Liburan keliling dunia", "Menjadi anggota masyarakat", "Membeli rumah pribadi"], ans: 1 },
+  { q: "Tiga hal inti yang termasuk dalam Triad KRR adalah...", opts: ["Seks pranikah, HIV/AIDS & IMS, dan NAPZA", "Kuliah, kerja, dan tabungan", "Olahraga, hobi, dan tidur"], ans: 0 },
+  { q: "Usia ideal minimal menikah menurut prinsip Pendewasaan Usia Perkawinan (PUP) umumnya adalah...", opts: ["18 th P / 20 th L", "21 th P / 25 th L", "19 th P / 21 th L"], ans: 1 },
+  { q: "Jika teman sedang tertekan atau mengalami stigma, sikap yang sesuai prinsip GESI adalah...", opts: ["Menjauhi agar tidak ikut repot", "Mendengarkan tanpa menghakimi & mengarahkan ke bantuan aman", "Menyebarkan ceritanya di grup chat"], ans: 1 }
+];
+
+const QUIZ_POST = [
+  { q: "Di masa remaja 17–24 th, transisi kehidupan yang berjalan di SEMUA usia sekaligus adalah...", opts: ["Mempraktikkan hidup sehat", "Hanya mencari kerja", "Menunda rencana"], ans: 0 },
+  { q: "Arti lingkaran jari 'O' pada Salam GenRe melambangkan...", opts: ["Zero 3 Hal Triad KRR", "Nilai sempurna ujian", "Lingkaran nongkrong"], ans: 0 },
+  { q: "Mengapa persiapan menikah (PUP) disarankan menunggu usia matang (~21 th P / ~25 th L)?", opts: ["Supaya ramai saja", "Kesiapan fisik, mental, finansial & perencanaan keluarga lebih matang", "Agar tidak perlu belajar lagi"], ans: 1 },
+  { q: "Saat teman mengalami masalah berat atau butuh ruang cerita aman, peran konselor sebaya PIK-R adalah...", opts: ["Menggantikan dokter/psikolog", "Teman mendengar awal & jembatan rujukan aman", "Menyimpan sendiri tanpa arah rujukan"], ans: 1 }
+];
+
+const MATERI_SLIDES = [
+  {
+    badge: "Slide 1 / 5 · Kenalan GenRe",
+    title: "GenRe & Salam GenRe",
+    svg: `<svg width="92" height="92" viewBox="0 0 100 100" style="display:block;margin:0 auto 8px auto;"><use href="#salamGenreSvg"></use></svg>`,
+    html: `<p style="margin:0 0 6px 0;"><strong>GenRe</strong> (Kemendukbangga/BKKBN) mendampingi remaja <strong>10–24 tahun belum menikah</strong>, dengan fokus permainan ini pada usia <strong>17–24 tahun</strong>.</p>
+           <p style="margin:0;">Lingkaran “<strong>O</strong>” pada Salam GenRe berarti <em>Zero 3 Hal Triad KRR</em>, dan tiga jari tegak berarti komitmen menjauhinya.</p>`
+  },
+  {
+    badge: "Slide 2 / 5 · 5 Transisi",
+    title: "5 Transisi Kehidupan Remaja (17–24 th)",
+    svg: `<svg width="100%" height="52" viewBox="0 0 320 52" style="display:block;margin:0 auto 6px auto;">
+      <path d="M24 26 L296 26" stroke="#d99b26" stroke-width="5" stroke-dasharray="8 6"/>
+      ${[28,94,160,226,292].map((cx,i)=>`<circle cx="${cx}" cy="26" r="14" fill="${['#4a82a8','#d99b26','#2e7a78','#b85348','#73609e'][i]}" stroke="#2c2a29" stroke-width="2.2"/><text x="${cx}" y="31" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">${i+1}</text>`).join('')}
+    </svg>`,
+    html: `<ol style="margin:0;padding-left:18px;font-weight:700;font-size:12.6px;display:flex;flex-direction:column;gap:4px;">
+      <li>Melanjutkan Sekolah</li>
+      <li>Mencari Pekerjaan</li>
+      <li>Mempraktikkan Hidup Sehat <span style="color:var(--teal);">(berjalan di semua usia!)</span></li>
+      <li>Persiapan Berkeluarga</li>
+      <li>Menjadi Anggota Masyarakat</li>
+    </ol>`
+  },
+  {
+    badge: "Slide 3 / 5 · Triad KRR, PUP & Gizi",
+    title: "Triad KRR, PUP & #JedaTehTTD",
+    svg: "",
+    html: `<div class="card-coral" style="margin-bottom:8px;font-size:12.4px;"><strong>Triad KRR:</strong> Cegah seks pranikah, HIV/AIDS &amp; IMS, serta NAPZA (termasuk rokok elektrik/vape).</div>
+           <div class="card-teal" style="margin-bottom:8px;font-size:12.4px;"><strong>PUP:</strong> Usia ideal menikah umum ~<strong>21 th perempuan</strong> &amp; ~<strong>25 th laki-laki</strong>.</div>
+           <div class="card-gold" style="font-size:12.4px;"><strong>#JedaTehTTD:</strong> Beri jeda 1–2 jam antara teh/kopi dengan makan siang atau Tablet Tambah Darah (TTD) agar zat besi terserap baik.</div>`
+  },
+  {
+    badge: "Slide 4 / 5 · Life Skills & Program",
+    title: "10 Life Skills & 5 Program Bangga Kencana",
+    svg: "",
+    html: `<div class="chip-wrap" style="margin-bottom:8px;">
+      ${["Kesadaran Diri","Empati","Berpikir Kritis","Berpikir Kreatif","Pemecahan Masalah","Pengambilan Keputusan","Komunikasi Efektif","Interpersonal","Mengelola Emosi","Mengelola Stres"]
+        .map((s,i)=>`<span class="skill-chip" style="background:${['#e3eff7','#fbf0d3','#e0f1ef','#f9e4e1','#edeaf5'][i%5]};">${s}</span>`).join("")}
+    </div>
+    <div class="card-white" style="font-size:12px;"><strong>5 Program Unggulan:</strong> <strong>GENTING</strong> (cegah stunting hulu/anemia), <strong>TAMASYA</strong> (pengasuhan sayang anak), <strong>GATI</strong> (ayah teladan), <strong>Sidaya</strong> (empati lintas generasi), dan <strong>Tentang Kita</strong>.</div>`
+  },
+  {
+    badge: "Slide 5 / 5 · GESI & Cara Main",
+    title: "GESI, 4 Indikator & Kartu Katalis",
+    svg: "",
+    html: `<p style="margin:0 0 8px 0;font-size:12.4px;"><strong>GESI</strong> (<em>Kesetaraan Gender &amp; Inklusi Sosial</em>): semua remaja berhak ruang bertumbuh aman tanpa stigma.</p>
+           <div class="card-gold" style="font-size:12px;">
+             <strong>4 Indikator (skala 0–5, tanpa Game Over):</strong> Mental · Masa Depan · Dompet · Kesehatan &amp; Relasi.<br/>
+             <strong>Kartu Katalis:</strong> 1× pakai sepanjang game, membatalkan hingga <strong>2 poin minus</strong>.<br/>
+             <strong>Rute:</strong> 9 titik berurutan dari <strong>Pos 1 → Selingan → Finis 24 th</strong>.
+           </div>`
+  }
+];
+
+const AVATARS = [
+  { id: "rara", name: "Rara", role: "Hijab Pastel", shirt: "#fdfaf3", accent: "#2e7a78", hijab: "#6ca9a0", hair: "#3a2a22", skin: "#f3c49d" },
+  { id: "bima", name: "Bima", role: "Remaja Putra", shirt: "#4a82a8", accent: "#d99b26", hijab: null, hair: "#2c2a29", skin: "#ebb990" },
+  { id: "sari", name: "Sari", role: "Koral Ceria", shirt: "#b85348", accent: "#fbf0d3", hijab: null, hair: "#4a3226", skin: "#f3c7a2" },
+  { id: "damar", name: "Damar", role: "Kacamata", shirt: "#d99b26", accent: "#2e7a78", hijab: null, hair: "#2c2a29", skin: "#e7b58c", glasses: true }
+];
+
+const KAT_ICONS = {
+  teman: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e7a78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  gati: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b85348" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/></svg>`,
+  jurnal: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#73609e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  pikr: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2c2a29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>`
+};
+
+const CATALYSTS = [
+  { id: "teman", name: "Teman Sebaya", skill: "Komunikasi Efektif & Interpersonal" },
+  { id: "gati", name: "Dukungan Keluarga / GATI", skill: "Pengambilan Keputusan Bersama" },
+  { id: "jurnal", name: "Jurnal Diri", skill: "Kesadaran Diri & Kelola Emosi/Stres" },
+  { id: "pikr", name: "Konsul Sebaya PIK-R", skill: "Berpikir Kritis & Pemecahan Masalah" }
+];
+
+const STATS_META = {
+  mental: { key: "mental", label: "Mental", icon: "🧠" },
+  future: { key: "future", label: "Masa Depan", icon: "🎯" },
+  wallet: { key: "wallet", label: "Dompet", icon: "💰" },
+  health: { key: "health", label: "Kesehatan & Relasi", icon: "❤️" }
+};
+
+const NODES = [
+  {
+    idx: 0, id: "pos1", type: "main", dot: "1", x: 220, y: 210, color: "#4a82a8",
+    short: "Pos 1 (17 th)", badge: "POS 1 · 17 TH · Pendidikan & Adaptasi", topic: "Akademik & Karier",
+    story: "Pengumuman kelulusan tiba! Orang tua berharap kamu mengambil jurusan pilihan mereka, sementara minatmu berbeda dan beban stres awal mulai terasa.",
+    choices: [
+      { l: "A", t: "Ikut saja pilihan orang tua agar tenang, meski hati belum sreg.", eff: { health: 1, mental: -1 } },
+      { l: "B", t: "Menunda rencana tanpa arah yang jelas karena merasa kewalahan.", eff: { mental: 1, future: -2 } },
+      { l: "C", t: "Diskusi hangat dengan orang tua soal minatmu & susun rencana cadangan.", eff: { future: 2, health: 1 } }
+    ],
+    tahu: "Transisi melanjutkan sekolah dimulai dari kesadaran diri, komunikasi efektif dengan keluarga, dan pengambilan keputusan yang matang."
+  },
+  {
+    idx: 1, id: "sel1", type: "bonus", dot: "★", x: 600, y: 210, color: "#d99b26",
+    short: "Selingan 1 · Vape/NAPZA", badge: "★ SELINGAN 1 · Nongkrong, Vape & NAPZA", topic: "NAPZA / Vape",
+    story: "Saat nongkrong malam, teman menyodorkan rokok elektrik (vape) dan ajakan zat adiktif katanya biar cepat rileks dari stres tugas.",
+    choices: [
+      { l: "A", t: "Ikut mencoba sekali karena tidak enak menolak di depan teman.", eff: { health: -2, mental: -1 } },
+      { l: "B", t: "Menghindar diam-diam tanpa menyampaikan batasan yang jelas.", eff: { mental: -1 } },
+      { l: "C", t: "Tolak santai tapi tegas & alihkan ke obrolan atau aktivitas sehat.", eff: { health: 2, mental: 1 } }
+    ],
+    tahu: "Menolak ajakan vape dan NAPZA secara asertif menjaga pilar utama Triad KRR sekaligus kesehatan fisik dan emosionalmu."
+  },
+  {
+    idx: 2, id: "pos2", type: "main", dot: "2", x: 980, y: 255, color: "#c9931a",
+    short: "Pos 2 (18–19 th)", badge: "POS 2 · 18–19 TH · Keuangan, FOMO & Judol", topic: "Keuangan / Paylater / Judol",
+    story: "Uang saku menipis di minggu ketiga, tapi ada ajakan nongkrong kafe viral. Di HP muncul iklan paylater tanpa DP dan game slot (judol).",
+    choices: [
+      { l: "A", t: "Pakai paylater supaya tetap bisa ikut momen bareng teman.", eff: { mental: 1, wallet: -2 } },
+      { l: "B", t: "Coba modal kecil di game slot/judol berharap balik modal.", eff: { wallet: -3, mental: -1 } },
+      { l: "C", t: "Jujur lagi berhemat, ajak kumpul murah & atur ulang anggaran.", eff: { wallet: 2, future: 1 } }
+    ],
+    tahu: "Berpikir kritis dan literasi keuangan melindungi remaja dari jerat FOMO, paylater konsumtif, pinjol ilegal, dan judi daring (judol)."
+  },
+  {
+    idx: 3, id: "sel2", type: "bonus", dot: "★", x: 960, y: 600, color: "#2e7a78",
+    short: "Selingan 2 · Gizi/TTD", badge: "★ SELINGAN 2 · Gizi Remaja & #JedaTehTTD", topic: "Gizi & Kesehatan",
+    story: "Kamu sering gampang lemas karena terbiasa minum es teh manis atau kopi tepat barengan makan siang dan Tablet Tambah Darah (TTD).",
+    choices: [
+      { l: "A", t: "Minum teh/kopi barengan makan dan TTD saja biar praktis.", eff: { health: -1 } },
+      { l: "B", t: "Berhenti total minum TTD karena terasa kurang nyaman.", eff: { health: -2 } },
+      { l: "C", t: "Beri jeda 1–2 jam; pilih air putih atau vitamin C agar zat besi terserap baik.", eff: { health: 2 } }
+    ],
+    tahu: "#JedaTehTTD membantu penyerapan zat besi untuk mencegah anemia sejak remaja — langkah nyata pencegahan stunting hulu (GENTING)."
+  },
+  {
+    idx: 4, id: "pos3", type: "main", dot: "3", x: 600, y: 660, color: "#2e7a78",
+    short: "Pos 3 (20–21 th)", badge: "POS 3 · 20–21 TH · Batasan Relasi & Triad KRR", topic: "Relasi & Batasan",
+    story: "Tugas numpuk hingga kurang tidur. Pasangan mendesak hubungan melewati batas sebagai 'bukti serius', padahal kamu merasa tidak nyaman.",
+    choices: [
+      { l: "A", t: "Ikuti kemauannya karena takut diputus saat pikiran sedang lelah.", eff: { health: -3, mental: -1 } },
+      { l: "B", t: "Menolak, tapi memendam semua tekanan sendiri tanpa cerita.", eff: { mental: -2, health: -1 } },
+      { l: "C", t: "Tegaskan batasan dengan tenang & cerita ke teman tepercaya/PIK-R.", eff: { health: 2, mental: 1 } }
+    ],
+    tahu: "Persetujuan sehat dan batasan asertif menjaga diri dari seks pranikah — salah satu inti penting dalam Triad KRR."
+  },
+  {
+    idx: 5, id: "sel3", type: "bonus", dot: "★", x: 240, y: 740, color: "#73609e",
+    short: "Selingan 3 · HIV & Digital", badge: "★ SELINGAN 3 · HIV/AIDS & Privasi Digital", topic: "HIV/AIDS & Stigma",
+    story: "Di grup chat beredar rumor tentang teman terkait HIV/AIDS dan ada dorongan menyebarkan foto pribadinya agar orang lain 'waspada'.",
+    choices: [
+      { l: "A", t: "Ikut meneruskan rumor atau foto tersebut ke grup lain.", eff: { health: -2, future: -1 } },
+      { l: "B", t: "Diam saja dan ikut menjauhi teman tersebut.", eff: { health: -1 } },
+      { l: "C", t: "Hentikan rumor, jaga privasi digital & dukung dengan fakta medis akurat.", eff: { health: 2, future: 1 } }
+    ],
+    tahu: "HIV/AIDS tidak menular lewat obrolan atau bersalaman. Melawan stigma dan menjaga privasi digital adalah inti empati, GESI, dan Triad KRR."
+  },
+  {
+    idx: 6, id: "pos4", type: "main", dot: "4", x: 260, y: 1090, color: "#b85348",
+    short: "Pos 4 (22–23 th)", badge: "POS 4 · 22–23 TH · PUP & Peran Ayah (GATI)", topic: "Tekanan Nikah / Keluarga",
+    story: "Keluarga mulai sering bertanya 'kapan nikah?'. Padahal tabungan belum stabil dan tubuh sering lemas karena begadang serta makan seadanya.",
+    choices: [
+      { l: "A", t: "Terburu-buru menyetujui ajakan nikah agar berhenti ditanya.", eff: { future: -2, wallet: -2 } },
+      { l: "B", t: "Fokus lembur karier, tapi tetap mengabaikan gizi dan istirahat.", eff: { future: 2, health: -2 } },
+      { l: "C", t: "Ngobrol terbuka bersama ayah/orang tua (GATI) soal kesiapan PUP, tabungan & gizi.", eff: { health: 2, future: 1, wallet: 1 } }
+    ],
+    tahu: "Pendewasaan Usia Perkawinan (PUP ~21 th P / ~25 th L) memberi waktu matang secara fisik, mental, dan finansial dengan dukungan keluarga (GATI)."
+  },
+  {
+    idx: 7, id: "pos5", type: "main", dot: "5", x: 640, y: 1180, color: "#73609e",
+    short: "Pos 5 (24 th)", badge: "POS 5 · 24 TH · Masyarakat, GESI & Sidaya", topic: "Mental & Stres",
+    story: "Kamu memimpin kegiatan komunitas inklusif (GESI) bagi remaja disabilitas & putus sekolah. Tiba-tiba orang tua sakit dan butuh pendampingan rutin!",
+    choices: [
+      { l: "A", t: "Mundur dari komunitas & tanggung semua urusan rumah sendirian.", eff: { mental: -2, health: -1, wallet: -1 } },
+      { l: "B", t: "Buat acara eksklusif teman dekat & tunda berbagi peran di rumah.", eff: { future: 1, mental: -1, health: -1 } },
+      { l: "C", t: "Bagi peran adil bersama keluarga (Sidaya), jaga kegiatan inklusif & bekal TAMASYA.", eff: { mental: 2, health: 2, future: 1, wallet: -1 } }
+    ],
+    tahu: "Empati dan berpikir kreatif menghidupkan prinsip GESI, solidaritas lintas generasi (Sidaya), dan wawasan pengasuhan (TAMASYA)."
+  },
+  { idx: 8, id: "finish", type: "finish", dot: "★", x: 990, y: 1210, color: "#d99b26", short: "Finis (24 th)" }
+];
+
+const ORB_TIPS = [
+  "5 Transisi: Sekolah, Kerja, Hidup Sehat, Persiapan Keluarga, Masyarakat.",
+  "Salam GenRe 'O' = Zero 3 Hal Triad KRR.",
+  "PUP ideal umum: ~21 th P / ~25 th L.",
+  "GATI: hadirkan komunikasi hangat bersama ayah/wali.",
+  "GENTING: cegah stunting sejak fase gizi remaja.",
+  "#JedaTehTTD: beri jeda 1–2 jam teh/kopi dan TTD.",
+  "10 Life Skills membantumu hadapi tekanan harian.",
+  "Waspada FOMO, paylater konsumtif & judol.",
+  "GESI: setiap remaja berhak ruang aman tanpa stigma.",
+  "TAMASYA: wawasan pengasuhan sayang anak.",
+  "Sidaya: solidaritas lintas generasi bersama lansia.",
+  "PIK-R, Guru BK, Puskesmas PKPR & Satyagatra siap mendukung."
+];
+
+const ORBS_INIT = [];
+for (let i = 0; i < 8; i++) {
+  const a = NODES[i], b = NODES[i + 1];
+  ORBS_INIT.push({ id: ORBS_INIT.length, x: a.x + (b.x - a.x) * 0.35, y: a.y + (b.y - a.y) * 0.35, tip: ORB_TIPS[ORBS_INIT.length], got: false });
+  if (i % 2 === 0) ORBS_INIT.push({ id: ORBS_INIT.length, x: a.x + (b.x - a.x) * 0.68, y: a.y + (b.y - a.y) * 0.68, tip: ORB_TIPS[ORBS_INIT.length], got: false });
+}
+
+const SHADOWS_INIT = [
+  { x: 785, y: 155, minX: 720, maxX: 850, vx: 38, label: "FOMO" },
+  { x: 775, y: 725, minX: 700, maxX: 840, vx: 35, label: "Tekanan" },
+  { x: 465, y: 1030, minX: 390, maxX: 540, vx: 34, label: "Stigma" }
+];
+const TREES = [
+  {x:90,y:120},{x:410,y:110},{x:800,y:110},{x:1110,y:140},{x:1120,y:440},{x:1120,y:820},
+  {x:90,y:440},{x:95,y:910},{x:100,y:1260},{x:430,y:1320},{x:810,y:1360},{x:1120,y:1360},
+  {x:390,y:410},{x:690,y:440},{x:620,y:910},{x:860,y:950}
+];
+const LIGHTING = [
+  "rgba(255,244,218,0.08)","rgba(255,248,225,0.04)","rgba(255,255,255,0)",
+  "rgba(255,244,212,0.04)","rgba(245,196,112,0.09)","rgba(235,168,86,0.14)",
+  "rgba(222,130,74,0.18)","rgba(182,102,78,0.22)","rgba(44,38,60,0.28)"
+];
+
+// =====================================================================
+// 5. STATE MACHINE & SYNC ENGINE
+// =====================================================================
+function makeEphemeralId() {
+  return "S-" + Math.random().toString(16).slice(2, 6);
+}
+
+const state = {
+  screen: "opening",
+  modalOpen: false,
+  csTab: "inti",
+  psTab: "grafik",
+  rcTab: "lokal",
+  slideIdx: 0,
+  sessionId: makeEphemeralId(),
+  preScore: null,
+  postScore: null,
+  quizIdx: 0,
+  quizScore: 0,
+  avatarId: "rara",
+  catalystId: "teman",
+  catalystUsed: false,
+  ageCat: "17–18",
+  envCat: "SMA/SMK/MA",
+  stats: { mental: 3, future: 3, wallet: 3, health: 3 },
+  everZero: { mental: false, future: false, wallet: false, health: false },
+  activeNodeIdx: 0,
+  completedNodes: [],
+  choicesLog: [],
+  endingSynced: false,
+  syncStatusText: "Mode Lokal",
+  syncLevel: "local", // local | ok | pending
+  showLocalNotes: false,
+  rcSavedNotice: false,
+  player: { x: 145, y: 210, walk: 0, invuln: 0, autoQueue: [] },
+  sora: { x: 118, y: 205 },
+  cam: { x: 220, y: 210 },
+  orbs: ORBS_INIT.map(o => ({ ...o })),
+  shadows: SHADOWS_INIT.map(s => ({ ...s })),
+  nearNode: null,
+  activeScenario: null
+};
+const keys = { up: false, down: false, left: false, right: false };
+
+function updateNavIndicators() {
+  const agg = readJSON(LS_AGG_KEY, []);
+  const queue = readJSON(LS_QUEUE_KEY, []);
+  document.getElementById("navCount").textContent = String(agg.length);
+  const dot = document.getElementById("navSyncDot");
+  if (dot) {
+    dot.classList.remove("ok", "pending");
+    if (queue.length > 0) dot.classList.add("pending");
+    else if (CONFIG.webhookUrl) dot.classList.add("ok");
+  }
+  const badge = document.getElementById("openingSessionBadge");
+  if (badge) {
+    if (CONFIG.sessionCode) {
+      badge.classList.remove("hidden");
+      badge.innerHTML = `<span class="pill pill-gold">Kode Sesi Aktif: ${CONFIG.sessionCode}</span>`;
+    } else badge.classList.add("hidden");
+  }
+}
+
+async function sendToSheets(payload) {
+  if (!CONFIG.webhookUrl) {
+    const q = readJSON(LS_QUEUE_KEY, []);
+    q.push(payload);
+    writeJSON(LS_QUEUE_KEY, q);
+    state.syncStatusText = "Mode Lokal — URL Google Sheets belum diatur.";
+    state.syncLevel = "local";
+    updateNavIndicators();
+    return false;
+  }
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    const q = readJSON(LS_QUEUE_KEY, []);
+    q.push(payload);
+    writeJSON(LS_QUEUE_KEY, q);
+    state.syncStatusText = `Antre Offline (${q.length} data menunggu sinyal).`;
+    state.syncLevel = "pending";
+    updateNavIndicators();
+    return false;
+  }
+  try {
+    await fetch(CONFIG.webhookUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    state.syncStatusText = "Permintaan terkirim (mode no-cors) — cek tab Rekap di Google Sheets.";
+    state.syncLevel = "ok";
+    updateNavIndicators();
+    return true;
+  } catch (err) {
+    const q = readJSON(LS_QUEUE_KEY, []);
+    q.push(payload);
+    writeJSON(LS_QUEUE_KEY, q);
+    state.syncStatusText = `Antre Offline (${q.length} data).`;
+    state.syncLevel = "pending";
+    updateNavIndicators();
+    return false;
+  }
+}
+
+async function retrySyncQueue() {
+  if (!CONFIG.webhookUrl) {
+    showToast("Isi URL Web App Apps Script dulu di tab Sync.");
+    return;
+  }
+  const q = readJSON(LS_QUEUE_KEY, []);
+  if (!q.length) { showToast("Tidak ada antrean yang tertunda."); return; }
+  const failed = [];
+  for (const item of q) {
+    try {
+      await fetch(CONFIG.webhookUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(item)
+      });
+    } catch (e) { failed.push(item); }
+  }
+  writeJSON(LS_QUEUE_KEY, failed);
+  state.syncStatusText = failed.length
+    ? `Sebagian masih antre (${failed.length} data).`
+    : "Permintaan antrean terkirim (mode no-cors) — cek tab Rekap di Google Sheets.";
+  state.syncLevel = failed.length ? "pending" : "ok";
+  updateNavIndicators();
+  showToast(failed.length ? `${failed.length} item gagal dikirim.` : "Antrean berhasil dikirim!");
+  if (state.screen === "ending") renderEnding();
+  if (document.getElementById("modalPetaSuara").classList.contains("is-open")) renderPetaSuaraModal();
+}
+
+function buildPayload(eventType, tagTopik = "") {
+  return {
+    kodeAkses: CONFIG.accessCode || DEFAULT_ACCESS_CODE,
+    kodeLokasi: CONFIG.sessionCode || "Umum",
+    sessionId: state.sessionId,
+    eventType,
+    usia: state.ageCat,
+    lingkungan: state.envCat,
+    preScore: state.preScore,
+    postScore: state.postScore,
+    pilihanPos: state.choicesLog.map(c => `${c.id}:${c.l}`).join("|"),
+    tagTopik,
+    mental: state.stats.mental,
+    masaDepan: state.stats.future,
+    dompet: state.stats.wallet,
+    kesehatanRelasi: state.stats.health,
+    timestamp: new Date().toISOString()
+  };
+}
+
+// =====================================================================
+// 6. SCREENS, MODALS & TOAST
+// =====================================================================
+function showScreen(name) {
+  state.screen = name;
+  ["opening-screen","pretest-screen","materi-screen","setup-screen","hud","bottom-controls","scenario-overlay","posttest-screen","ending-screen"]
+    .forEach(id => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
+
+  if (name === "opening") document.getElementById("opening-screen").classList.remove("hidden");
+  else if (name === "pretest") { document.getElementById("pretest-screen").classList.remove("hidden"); renderQuiz("pre"); }
+  else if (name === "materi") { document.getElementById("materi-screen").classList.remove("hidden"); renderMateri(); }
+  else if (name === "setup") { document.getElementById("setup-screen").classList.remove("hidden"); renderSetup(); }
+  else if (name === "play") {
+    document.getElementById("hud").classList.remove("hidden");
+    document.getElementById("bottom-controls").classList.remove("hidden");
+    updateHUD();
+  } else if (name === "scenario") {
+    document.getElementById("hud").classList.remove("hidden");
+    document.getElementById("scenario-overlay").classList.remove("hidden");
+    renderScenario();
+  } else if (name === "posttest") {
+    document.getElementById("posttest-screen").classList.remove("hidden");
+    renderQuiz("post");
+  } else if (name === "ending") {
+    document.getElementById("ending-screen").classList.remove("hidden");
+    renderEnding();
+  }
+}
+
+function openModal(id, subTab = null) {
+  closeAllModals();
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add("is-open");
+  state.modalOpen = true;
+  if (id === "modalCheatsheet") renderCheatsheetModal();
+  if (id === "modalPetaSuara") {
+    if (subTab) state.psTab = subTab;
+    renderPetaSuaraModal();
+  }
+  SFX.pop();
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove("is-open");
+  state.modalOpen = document.querySelectorAll(".modal-backdrop.is-open").length > 0;
+}
+function closeAllModals() {
+  document.querySelectorAll(".modal-backdrop.is-open").forEach(m => m.classList.remove("is-open"));
+  state.modalOpen = false;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.add("hidden"), 3000);
+}
+
+// =====================================================================
+// 7. SVG AVATAR GENERATOR
+// =====================================================================
+function avatarSVG(id) {
+  const a = AVATARS.find(x => x.id === id) || AVATARS[0];
+  return `<svg viewBox="0 0 80 88" aria-label="${a.name}">
+    ${a.hijab ? `<path d="M18 36 Q15 62 24 72 L56 72 Q65 62 62 36 Z" fill="${a.hijab}" stroke="#2c2a29" stroke-width="2.2"/>` : ""}
+    <rect x="22" y="56" width="36" height="24" rx="10" fill="${a.shirt}" stroke="#2c2a29" stroke-width="2.2"/>
+    <circle cx="40" cy="64" r="4" fill="${a.accent}" stroke="#2c2a29" stroke-width="1.3"/>
+    <circle cx="40" cy="36" r="19" fill="${a.hijab ? a.hijab : a.skin}" stroke="#2c2a29" stroke-width="2.2"/>
+    ${a.hijab ? `<circle cx="40" cy="38" r="14.5" fill="${a.skin}"/>` : `<path d="M21 35 Q21 15 40 15 Q59 15 59 35 Q51 24 40 25 Q29 24 21 35 Z" fill="${a.hair}" stroke="#2c2a29" stroke-width="1.8"/>`}
+    <circle cx="34" cy="39" r="2.3" fill="#2c2a29"/><circle cx="46" cy="39" r="2.3" fill="#2c2a29"/>
+    ${a.glasses ? `<circle cx="34" cy="39" r="5" fill="none" stroke="#2c2a29" stroke-width="1.5"/><circle cx="46" cy="39" r="5" fill="none" stroke="#2c2a29" stroke-width="1.5"/><line x1="39" y1="39" x2="41" y2="39" stroke="#2c2a29" stroke-width="1.5"/>` : ""}
+    <path d="M36 46 Q40 49.5 44 46" fill="none" stroke="#2c2a29" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// =====================================================================
+// 8. SCREEN 2, 3, 4: QUIZ, MATERI, SETUP
+// =====================================================================
+function renderQuiz(phase) {
+  const isPre = phase === "pre";
+  const data = isPre ? QUIZ_PRE : QUIZ_POST;
+  const box = document.getElementById(isPre ? "pretest-body" : "posttest-body");
+  const q = data[state.quizIdx];
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span class="pill ${isPre ? "pill-sky" : "pill-teal"}">${isPre ? "Pre-Test" : "Post-Test"} Kilat · ${state.quizIdx + 1}/4</span>
+      <button type="button" class="btn btn-cream btn-sm" onclick="window._skipQuiz('${phase}')">Lewati ${isPre ? "Pre-Test" : "Post-Test"}</button>
+    </div>
+    <h3 style="margin:0 0 12px 0;font-size:15.5px;line-height:1.38;">${q.q}</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${q.opts.map((o, i) => `<button type="button" class="choice-btn" onclick="window._ansQuiz('${phase}', ${i})"><span class="choice-ltr">${["A","B","C"][i]}</span><span>${o}</span></button>`).join("")}
+    </div>`;
+}
+window._ansQuiz = (phase, i) => {
+  const data = phase === "pre" ? QUIZ_PRE : QUIZ_POST;
+  if (i === data[state.quizIdx].ans) state.quizScore++;
+  SFX.orb();
+  if (state.quizIdx < data.length - 1) { state.quizIdx++; renderQuiz(phase); }
+  else if (phase === "pre") { state.preScore = state.quizScore; state.slideIdx = 0; showScreen("materi"); }
+  else { state.postScore = state.quizScore; showScreen("ending"); }
+};
+window._skipQuiz = phase => {
+  if (phase === "pre") { state.preScore = null; state.slideIdx = 0; showScreen("materi"); }
+  else { state.postScore = null; showScreen("ending"); }
+};
+
+function renderMateri() {
+  const s = MATERI_SLIDES[state.slideIdx];
+  const pct = ((state.slideIdx + 1) / MATERI_SLIDES.length) * 100;
+  document.getElementById("materi-body").innerHTML = `
+    <span class="pill pill-gold">${s.badge}</span>
+    <div class="slide-progress"><div class="slide-progress-fill" style="width:${pct}%"></div></div>
+    <div class="slide-dots">
+      ${MATERI_SLIDES.map((_, i) => `<button type="button" class="slide-dot ${i === state.slideIdx ? "active" : ""}" onclick="window._setSlide(${i})" aria-label="Slide ${i+1}"></button>`).join("")}
+    </div>
+    ${s.svg}
+    <h2 style="margin:0 0 8px 0;font-size:18px;text-align:center;">${s.title}</h2>
+    <div style="margin-bottom:14px;">${s.html}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" class="btn btn-cream" ${state.slideIdx === 0 ? 'disabled style="opacity:0.45;"' : ""} onclick="window._setSlide(${Math.max(0, state.slideIdx - 1)})">← Sebelumnya</button>
+      ${state.slideIdx < 4
+        ? `<button type="button" class="btn btn-gold" onclick="window._setSlide(${state.slideIdx + 1})">Selanjutnya →</button>`
+        : `<button type="button" class="btn btn-teal" onclick="showScreen('setup')">Pilih Karakter ➜</button>`}
+    </div>`;
+}
+window._setSlide = i => { state.slideIdx = i; SFX.pop(); renderMateri(); };
+
+function renderSetup() {
+  document.getElementById("setup-body").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <span class="pill pill-teal">Langkah 4 · Persiapan</span>
+      <button type="button" class="btn btn-cream btn-sm" onclick="showScreen('materi')">← Materi</button>
+    </div>
+    <h2 style="margin:2px 0 4px 0;font-size:18px;">Pilih Karakter &amp; Kartu Katalis</h2>
+    <div class="avatar-grid">
+      ${AVATARS.map(a => `<button type="button" class="av-card ${state.avatarId === a.id ? "selected" : ""}" onclick="window._pickAv('${a.id}')">${avatarSVG(a.id)}<div style="font-size:12px;font-weight:900;">${a.name}</div><div style="font-size:9.5px;color:var(--ink-soft);">${a.role}</div></button>`).join("")}
+    </div>
+    <div style="font-size:12px;font-weight:800;">Pilih 1 Kartu Katalis <span style="font-weight:600;color:var(--ink-soft);">(1× pakai, batal ≤2 penalti)</span></div>
+    <div class="kat-grid">
+      ${CATALYSTS.map(k => `<button type="button" class="kat-card ${state.catalystId === k.id ? "selected" : ""}" onclick="window._pickKat('${k.id}')"><span class="kat-ico">${KAT_ICONS[k.id]}</span><div><strong>${k.name}</strong><br/><span style="font-size:9.5px;color:var(--ink-soft);">${k.skill}</span></div></button>`).join("")}
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="grid-2" style="margin-bottom:6px;">
+        <div>
+          <label class="field-label" for="setupAge">Rentang Usia</label>
+          <select id="setupAge" class="field-select" style="font-size:13px;" onchange="state.ageCat=this.value">
+            ${AGE_OPTS.map(a => `<option value="${a}" ${state.ageCat === a ? "selected" : ""}>${a}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="setupEnv">Lingkungan</label>
+          <select id="setupEnv" class="field-select" style="font-size:13px;" onchange="state.envCat=this.value">
+            ${ENV_OPTS.map(e => `<option value="${e}" ${state.envCat === e ? "selected" : ""}>${e}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--ink-soft);margin-bottom:8px;">Peserta &lt;17 th di sekolah didampingi Guru BK.</div>
+      <label class="field-label" for="setupSesi">Kode Sesi / Lokasi (opsional)</label>
+      <input id="setupSesi" class="field-input" style="font-size:13px;" placeholder="Mis. SMA-01, KAMPUS-02 (default: Umum)" value="${CONFIG.sessionCode}" onchange="CONFIG.sessionCode=this.value.trim();updateNavIndicators();" />
+    </div>
+    <button type="button" class="btn btn-gold btn-block" onclick="window._startQuest()">Masuk ke Peta Permainan ➜</button>`;
+}
+window._pickAv = id => { state.avatarId = id; SFX.pop(); renderSetup(); };
+window._pickKat = id => { state.catalystId = id; SFX.pop(); renderSetup(); };
+window._startQuest = () => {
+  const sEl = document.getElementById("setupSesi");
+  if (sEl) CONFIG.sessionCode = sEl.value.trim();
+  state.sessionId = makeEphemeralId();
+  state.stats = { mental: 3, future: 3, wallet: 3, health: 3 };
+  state.everZero = { mental: false, future: false, wallet: false, health: false };
+  state.catalystUsed = false;
+  state.activeNodeIdx = 0; state.completedNodes = []; state.choicesLog = [];
+  state.endingSynced = false; state.rcSavedNotice = false; state.showLocalNotes = false;
+  state.orbs = ORBS_INIT.map(o => ({ ...o, got: false }));
+  state.player.x = 145; state.player.y = 210; state.player.autoQueue = [];
+  state.cam.x = 220; state.cam.y = 210;
+  SFX.good(); updateNavIndicators(); showScreen("play");
+  showToast("Ikuti garis emas berurutan: Pos 1 → Selingan → Finis 24 th!");
+};
+
+// =====================================================================
+// 9. OPENING CANVAS & 2D TOP-DOWN S-CURVE MAP
+// =====================================================================
+const openCv = document.getElementById("openingCanvas"), octx = openCv.getContext("2d");
+const gameCv = document.getElementById("game-canvas"), gctx = gameCv.getContext("2d");
+const mmCv = document.getElementById("minimap-canvas"), mmctx = mmCv.getContext("2d");
+let vw = window.innerWidth, vh = window.innerHeight;
+
+function resizeAll() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  vw = window.innerWidth; vh = window.innerHeight;
+  openCv.width = Math.floor(vw * dpr); openCv.height = Math.floor(vh * dpr); octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gameCv.width = Math.floor(vw * dpr); gameCv.height = Math.floor(vh * dpr); gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", resizeAll);
+resizeAll();
+
+const flies = Array.from({ length: 28 }, () => ({ x: Math.random(), y: 0.25 + Math.random() * 0.65, p: Math.random() * 6.28, s: 0.7 + Math.random() * 1.1, r: 1.6 + Math.random() * 2 }));
+
+function drawOpening(t) {
+  const sky = octx.createLinearGradient(0, 0, 0, vh);
+  sky.addColorStop(0, "#232831"); sky.addColorStop(0.54, "#4a3e36"); sky.addColorStop(0.84, "#6f5d47"); sky.addColorStop(1, "#304131");
+  octx.fillStyle = sky; octx.fillRect(0, 0, vw, vh);
+  const gy = vh * 0.76;
+  octx.fillStyle = "#334834";
+  octx.beginPath(); octx.moveTo(0, gy); octx.quadraticCurveTo(vw * 0.35, gy - 24, vw * 0.7, gy - 4); octx.lineTo(vw, gy - 12); octx.lineTo(vw, vh); octx.lineTo(0, vh); octx.closePath(); octx.fill();
+
+  const cx = vw * 0.5, py = gy + 8;
+  octx.fillStyle = "#ebe2d0"; octx.strokeStyle = "#2c2a29"; octx.lineWidth = 2.4;
+  roundRectPath(octx, cx - 52, py - 18, 104, 22, 6); octx.fill(); octx.stroke();
+  roundRectPath(octx, cx - 36, py - 34, 72, 18, 6); octx.fill(); octx.stroke();
+
+  drawSalamGenreHand(octx, cx, py - 84 + Math.sin(t * 2) * 3, Math.min(1.2, Math.max(0.95, vw / 420)), (Math.sin(t * 2.2) + 1) / 2);
+
+  [0.16, 0.32, 0.68, 0.84].forEach((f, i) => {
+    const lx = vw * f, ly = gy + 12;
+    octx.strokeStyle = "#2c2a29"; octx.lineWidth = 4;
+    octx.beginPath(); octx.moveTo(lx, ly); octx.lineTo(lx, ly - 82); octx.stroke();
+    const lg = octx.createRadialGradient(lx, ly - 86, 2, lx, ly - 86, 46);
+    lg.addColorStop(0, "rgba(245,205,109,0.9)"); lg.addColorStop(1, "rgba(245,205,109,0)");
+    octx.fillStyle = lg; octx.beginPath(); octx.arc(lx, ly - 86, 46, 0, Math.PI * 2); octx.fill();
+    octx.fillStyle = "#f5cd6d"; octx.strokeStyle = "#2c2a29"; octx.lineWidth = 1.6;
+    octx.beginPath(); octx.arc(lx, ly - 86, 7 + Math.sin(t * 2 + i) * 0.5, 0, Math.PI * 2); octx.fill(); octx.stroke();
+  });
+
+  drawSora(octx, cx + Math.min(120, vw * 0.27), py - 98 + Math.sin(t * 2.5) * 6, t, 1.25);
+
+  flies.forEach(fl => {
+    const fx = fl.x * vw + Math.sin(t * fl.s + fl.p) * 16, fy = fl.y * vh + Math.cos(t * fl.s * 0.7 + fl.p) * 10;
+    const a = 0.25 + 0.75 * Math.abs(Math.sin(t * 2 + fl.p));
+    octx.fillStyle = `rgba(245,205,109,${a})`; octx.beginPath(); octx.arc(fx, fy, fl.r, 0, Math.PI * 2); octx.fill();
+  });
+}
+
+function drawPlayer(c, x, y, av, walk) {
+  c.save(); c.translate(x, y);
+  const bob = Math.abs(Math.sin(walk)) * -3;
+  c.fillStyle = "rgba(44,42,41,0.24)"; c.beginPath(); c.ellipse(0, 14, 12, 5, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = av.shirt; c.strokeStyle = "#2c2a29"; c.lineWidth = 2.2;
+  roundRectPath(c, -10, -8 + bob, 20, 18, 6); c.fill(); c.stroke();
+  c.fillStyle = av.accent; c.fillRect(-3.5, -5 + bob, 7, 4);
+  c.fillStyle = av.hijab ? av.hijab : av.skin;
+  c.beginPath(); c.arc(0, -16 + bob, 11, 0, Math.PI * 2); c.fill(); c.stroke();
+  if (av.hijab) { c.fillStyle = av.skin; c.beginPath(); c.arc(0, -15 + bob, 8, 0, Math.PI * 2); c.fill(); }
+  else { c.fillStyle = av.hair; c.beginPath(); c.arc(0, -19 + bob, 10.5, Math.PI, Math.PI * 2); c.fill(); }
+  c.fillStyle = "#2c2a29";
+  c.beginPath(); c.arc(-3.5, -15 + bob, 1.5, 0, Math.PI * 2); c.arc(3.5, -15 + bob, 1.5, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+
+function drawWorld(t) {
+  gctx.fillStyle = "#92bd7f"; gctx.fillRect(0, 0, WORLD_W, WORLD_H);
+  gctx.fillStyle = "rgba(182,216,154,0.4)";
+  for (let gx = 0; gx < WORLD_W; gx += 80) for (let gy = 0; gy < WORLD_H; gy += 80) if (((gx + gy) / 80) % 2 === 0) gctx.fillRect(gx + 8, gy + 8, 64, 64);
+
+  // Central Salam GenRe Monument Plaza
+  gctx.fillStyle = "#f2e4cc"; gctx.strokeStyle = "#bca07c"; gctx.lineWidth = 4;
+  gctx.beginPath(); gctx.ellipse(600, 440, 82, 54, 0, 0, Math.PI * 2); gctx.fill(); gctx.stroke();
+  drawSalamGenreHand(gctx, 600, 428, 0.72, (Math.sin(t * 2.2) + 1) / 2);
+
+  gctx.lineCap = "round"; gctx.lineJoin = "round";
+  gctx.strokeStyle = "#bca07c"; gctx.lineWidth = 78;
+  gctx.beginPath(); NODES.forEach((n, i) => i === 0 ? gctx.moveTo(n.x, n.y) : gctx.lineTo(n.x, n.y)); gctx.stroke();
+  gctx.strokeStyle = "#f2e4cc"; gctx.lineWidth = 66; gctx.stroke();
+
+  for (let i = 0; i < NODES.length - 1; i++) {
+    const a = NODES[i], b = NODES[i + 1];
+    gctx.save(); gctx.beginPath(); gctx.moveTo(a.x, a.y); gctx.lineTo(b.x, b.y);
+    if (i < state.activeNodeIdx - 1) { gctx.strokeStyle = "#2e7a78"; gctx.lineWidth = 7; }
+    else if (i === state.activeNodeIdx - 1) { gctx.strokeStyle = "#d99b26"; gctx.lineWidth = 7; gctx.setLineDash([14, 10]); gctx.lineDashOffset = -t * 46; }
+    else { gctx.strokeStyle = "rgba(44,42,41,0.22)"; gctx.lineWidth = 4; gctx.setLineDash([8, 10]); }
+    gctx.stroke(); gctx.restore();
+  }
+
+  TREES.forEach((tr, i) => {
+    const sw = Math.sin(t * 1.4 + i) * 2.5;
+    gctx.fillStyle = "rgba(44,42,41,0.16)"; gctx.beginPath(); gctx.ellipse(tr.x, tr.y + 18, 22, 8, 0, 0, Math.PI * 2); gctx.fill();
+    gctx.fillStyle = "#73503c"; gctx.fillRect(tr.x - 6, tr.y, 12, 18);
+    gctx.fillStyle = "#4f7d47"; gctx.strokeStyle = "#2c2a29"; gctx.lineWidth = 2;
+    gctx.beginPath(); gctx.arc(tr.x + sw, tr.y - 10, 26, 0, Math.PI * 2); gctx.fill(); gctx.stroke();
+  });
+
+  state.orbs.forEach(o => {
+    if (o.got) return;
+    gctx.save(); gctx.translate(o.x, o.y + Math.sin(t * 3.4 + o.id) * 4);
+    gctx.fillStyle = "rgba(217,155,38,0.35)"; gctx.beginPath(); gctx.arc(0, 0, 13, 0, Math.PI * 2); gctx.fill();
+    gctx.fillStyle = "#f5cd6d"; gctx.strokeStyle = "#2c2a29"; gctx.lineWidth = 1.9;
+    gctx.beginPath(); gctx.arc(0, 0, 7, 0, Math.PI * 2); gctx.fill(); gctx.stroke();
+    gctx.restore();
+  });
+
+  state.shadows.forEach(sh => {
+    gctx.save(); gctx.translate(sh.x, sh.y + Math.sin(t * 3) * 2.5);
+    gctx.fillStyle = "rgba(44,38,54,0.82)"; gctx.strokeStyle = "#b85348"; gctx.lineWidth = 2;
+    gctx.beginPath(); gctx.arc(0, 0, 15, 0, Math.PI * 2); gctx.fill(); gctx.stroke();
+    gctx.fillStyle = "#fdfaf3"; gctx.font = "bold 9.5px system-ui"; gctx.textAlign = "center";
+    gctx.fillText(sh.label, 0, -20); gctx.restore();
+  });
+
+  NODES.forEach(n => {
+    const done = state.completedNodes.includes(n.id), active = n.idx === state.activeNodeIdx, locked = n.idx > state.activeNodeIdx;
+    if (n.type === "finish") {
+      drawSalamGenreHand(gctx, n.x, n.y - 18, 0.82, active ? (Math.sin(t * 3) + 1) / 2 : 0);
+      gctx.fillStyle = "#fdfaf3"; gctx.strokeStyle = "#2c2a29"; gctx.lineWidth = 1.8;
+      roundRectPath(gctx, n.x - 52, n.y + 24, 104, 20, 7); gctx.fill(); gctx.stroke();
+      gctx.fillStyle = "#2c2a29"; gctx.font = "bold 10px system-ui"; gctx.textAlign = "center";
+      gctx.fillText(active ? "FINIS 24 TH ★" : "Finis (24 th)", n.x, n.y + 38);
+      return;
+    }
+    if (active) {
+      gctx.strokeStyle = "#d99b26"; gctx.lineWidth = 4;
+      gctx.beginPath(); gctx.ellipse(n.x, n.y + 4, 34 + Math.sin(t * 4.5) * 5, 22, 0, 0, Math.PI * 2); gctx.stroke();
+    }
+    gctx.fillStyle = done ? "#e0f1ef" : locked ? "#e0d8c8" : n.type === "bonus" ? "#fbf0d3" : "#fdfaf3";
+    gctx.strokeStyle = done ? "#2e7a78" : locked ? "#7e766b" : "#2c2a29"; gctx.lineWidth = 2.6;
+    gctx.beginPath(); gctx.ellipse(n.x, n.y + 4, 27, 17, 0, 0, Math.PI * 2); gctx.fill(); gctx.stroke();
+
+    const my = n.y - 25 + (active ? Math.sin(t * 5) * 4 : 0);
+    gctx.fillStyle = done ? "#2e7a78" : locked ? "#9c9387" : active ? "#d99b26" : n.color;
+    gctx.strokeStyle = "#2c2a29"; gctx.lineWidth = 2;
+    gctx.beginPath(); gctx.arc(n.x, my, 13, 0, Math.PI * 2); gctx.fill(); gctx.stroke();
+    gctx.fillStyle = (done || locked) ? "#fff" : "#2c2a29";
+    gctx.font = "900 12px system-ui"; gctx.textAlign = "center"; gctx.textBaseline = "middle";
+    gctx.fillText(done ? "✓" : locked ? "·" : n.dot, n.x, my + 0.5);
+
+    const lbl = active ? "TUJUAN AKTIF" : n.short;
+    gctx.font = "bold 9.5px system-ui";
+    const tw = Math.max(76, gctx.measureText(lbl).width + 12);
+    gctx.fillStyle = "rgba(253,250,243,0.95)"; gctx.strokeStyle = "#2c2a29"; gctx.lineWidth = 1.5;
+    roundRectPath(gctx, n.x - tw / 2, n.y + 22, tw, 18, 6); gctx.fill(); gctx.stroke();
+    gctx.fillStyle = active ? "#855a08" : "#2c2a29"; gctx.fillText(lbl, n.x, n.y + 31.5);
+  });
+
+  drawSora(gctx, state.sora.x, state.sora.y + Math.sin(t * 3.4) * 3, t, 0.85);
+  const av = AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
+  if (state.player.invuln <= 0 || Math.floor(t * 14) % 2 === 0) drawPlayer(gctx, state.player.x, state.player.y, av, state.player.walk);
+}
+
+function drawMinimap() {
+  const mw = mmCv.width, mh = mmCv.height;
+  mmctx.clearRect(0, 0, mw, mh);
+  mmctx.fillStyle = "#8cb778"; mmctx.fillRect(0, 0, mw, mh);
+  const sx = mw / WORLD_W, sy = mh / WORLD_H;
+  mmctx.strokeStyle = "#f2e4cc"; mmctx.lineWidth = 4; mmctx.lineJoin = "round";
+  mmctx.beginPath(); NODES.forEach((n, i) => i === 0 ? mmctx.moveTo(n.x * sx, n.y * sy) : mmctx.lineTo(n.x * sx, n.y * sy)); mmctx.stroke();
+  drawSalamGenreHand(mmctx, 600 * sx, 428 * sy, 0.22, 0);
+  NODES.forEach(n => {
+    const done = state.completedNodes.includes(n.id), active = n.idx === state.activeNodeIdx;
+    mmctx.fillStyle = done ? "#2e7a78" : active ? "#d99b26" : n.type === "bonus" ? "#c9931a" : "#8c8378";
+    mmctx.beginPath(); mmctx.arc(n.x * sx, n.y * sy, active ? 4.4 : 2.7, 0, Math.PI * 2); mmctx.fill();
+  });
+  mmctx.fillStyle = "#fff"; mmctx.strokeStyle = "#2c2a29"; mmctx.lineWidth = 1.4;
+  mmctx.beginPath(); mmctx.arc(state.player.x * sx, state.player.y * sy, 3.6, 0, Math.PI * 2); mmctx.fill(); mmctx.stroke();
+}
+
+function updateHUD() {
+  document.getElementById("hud-orb").textContent = `Orb ${state.orbs.filter(o => o.got).length}/12`;
+  const kat = document.getElementById("hud-kat");
+  kat.textContent = state.catalystUsed ? "Katalis Habis" : "Katalis Siap";
+  kat.className = state.catalystUsed ? "pill" : "pill pill-teal";
+  document.getElementById("hud-bars").innerHTML = Object.values(STATS_META).map(m => {
+    const v = state.stats[m.key];
+    return `<div class="stat-box ${v === 0 ? "zero" : ""}"><div class="stat-head"><span>${m.icon} ${m.label.split(" ")[0]}</span><span>${v}/5</span></div><div class="stat-segs">${[1,2,3,4,5].map(i=>`<div class="seg ${i<=v?"on":""} ${v<=1?"low":""}"></div>`).join("")}</div></div>`;
+  }).join("");
+  document.getElementById("stepper-dots").innerHTML = NODES.map((n, i) => {
+    const done = state.completedNodes.includes(n.id), active = i === state.activeNodeIdx;
+    return `<span class="s-dot ${done ? "done" : active ? "active" : ""}">${done ? "✓" : n.dot}</span>` + (i < NODES.length - 1 ? `<span class="s-line ${i < state.activeNodeIdx ? "done" : i === state.activeNodeIdx ? "active" : ""}"></span>` : "");
+  }).join("");
+  const tgt = NODES[Math.min(NODES.length - 1, state.activeNodeIdx)];
+  document.getElementById("obj-title").textContent = `Tujuan: ${tgt.short}`;
+}
+
+function triggerAutoWalk() {
+  const target = NODES[Math.min(NODES.length - 1, state.activeNodeIdx)];
+  let bestI = 0, bestD = Infinity;
+  NODES.forEach((n, i) => { const d = Math.hypot(n.x - state.player.x, n.y - state.player.y); if (d < bestD) { bestD = d; bestI = i; } });
+  const q = [];
+  if (bestI <= target.idx) for (let i = bestI; i <= target.idx; i++) q.push({ x: NODES[i].x, y: NODES[i].y });
+  else for (let i = bestI; i >= target.idx; i--) q.push({ x: NODES[i].x, y: NODES[i].y });
+  q[q.length - 1].autoOpen = true;
+  state.player.autoQueue = q; SFX.pop();
+}
+
+function interactNearest() {
+  if (state.screen !== "play" || state.modalOpen) return;
+  const n = state.nearNode;
+  if (!n) { showToast("Ikuti garis emas atau tekan 'Jalan ke Pos Berikutnya'."); return; }
+  if (n.idx > state.activeNodeIdx) { showToast(`Selesaikan ${NODES[state.activeNodeIdx].short} dulu ya!`); return; }
+  if (n.type === "finish") { state.quizIdx = 0; state.quizScore = 0; showScreen("posttest"); return; }
+  if (state.completedNodes.includes(n.id)) { showToast(`${n.short} sudah selesai! Lanjut ke ${NODES[state.activeNodeIdx].short}.`); return; }
+  state.activeScenario = { node: n, phase: "front", letter: null, eff: null, catHere: false };
+  showScreen("scenario");
+}
+
+function renderScenario() {
+  const { node, phase } = state.activeScenario;
+  const box = document.getElementById("scenario-body");
+  if (phase === "front") {
+    box.innerHTML = `
+      <span class="pill ${node.type === "bonus" ? "pill-gold" : "pill-sky"}">${node.badge}</span>
+      <p style="margin:9px 0 12px 0;font-size:14.2px;line-height:1.48;font-weight:700;">${node.story}</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${node.choices.map(c => `<button type="button" class="choice-btn" onclick="window._pickChoice('${c.l}')"><span class="choice-ltr">${c.l}</span><span>${c.t}</span></button>`).join("")}
+      </div>`;
+  } else {
+    const eff = state.activeScenario.eff;
+    const negSum = Object.values(eff).filter(v => v < 0).reduce((s, v) => s + Math.abs(v), 0);
+    const negs = Object.keys(eff).filter(k => eff[k] < 0);
+    const canKat = !state.catalystUsed && negSum >= 2 && negs.length > 0;
+    const anyZero = Object.values(state.stats).some(v => v === 0);
+    box.innerHTML = `
+      <span class="pill pill-teal">Hasil Pilihan · Opsi ${state.activeScenario.letter}</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:9px 0;">
+        ${Object.values(STATS_META).map(m => {
+          const d = eff[m.key] || 0;
+          const cls = d > 0 ? "d-pos" : d < 0 ? "d-neg" : "d-zero";
+          return `<span class="delta-pill ${cls}">${m.icon} ${m.label.split(" ")[0]} ${d > 0 ? "+" + d : d}</span>`;
+        }).join("")}
+      </div>
+      ${anyZero ? `<div class="card-coral" style="font-size:11.8px;margin-bottom:8px;"><strong>Indikator 0</strong> bukan berarti kalah — ini pengingat hangat untuk ambil jeda dan mencari dukungan.</div>` : ""}
+      ${state.activeScenario.catHere ? `<div class="pill pill-gold" style="margin-bottom:6px;">✨ Kartu Katalis aktif! Penalti dikurangi ≤2 poin.</div>` : ""}
+      ${canKat ? `<div class="card-gold" style="margin-bottom:8px;"><div style="font-size:11.5px;font-weight:800;margin-bottom:6px;">Aktifkan Kartu Katalis? (batal hingga 2 poin minus)</div><div style="display:flex;flex-wrap:wrap;gap:5px;">${negs.map(k => `<button type="button" class="btn btn-gold btn-sm" onclick="window._useKat('${k}')">Selamatkan ${STATS_META[k].label.split(" ")[0]}</button>`).join("")}<button type="button" class="btn btn-cream btn-sm" onclick="showToast('Kartu Katalis tetap disimpan.')">Simpan Dulu</button></div></div>` : ""}
+      <div class="tahu-box"><strong>Tahu GenRe?</strong><br/>${node.tahu}</div>
+      <button type="button" class="btn btn-teal btn-block" onclick="window._finishScenario()">Lanjut ➜</button>`;
+  }
+}
+
+window._pickChoice = ltr => {
+  const ch = state.activeScenario.node.choices.find(c => c.l === ltr);
+  const eff = { ...ch.eff };
+  let neg = false;
+  Object.keys(eff).forEach(k => {
+    if (eff[k] < 0) neg = true;
+    state.stats[k] = Math.max(0, Math.min(5, state.stats[k] + eff[k]));
+    if (state.stats[k] === 0) state.everZero[k] = true;
+  });
+  state.choicesLog.push({ id: state.activeScenario.node.id, l: ltr, topic: state.activeScenario.node.topic });
+  SFX[neg ? "bump" : "good"]();
+  state.activeScenario.phase = "back"; state.activeScenario.letter = ltr; state.activeScenario.eff = eff;
+  renderScenario();
+};
+window._useKat = k => {
+  if (state.catalystUsed) return;
+  const pen = state.activeScenario.eff[k] || 0;
+  if (pen >= 0) return;
+  const save = Math.min(2, Math.abs(pen));
+  state.stats[k] = Math.max(0, Math.min(5, state.stats[k] + save));
+  state.activeScenario.eff[k] = pen + save;
+  state.catalystUsed = true;
+  state.activeScenario.catHere = true;
+  SFX.good(); renderScenario();
+};
+window._finishScenario = () => {
+  const n = state.activeScenario.node;
+  if (!state.completedNodes.includes(n.id)) state.completedNodes.push(n.id);
+  if (n.idx === state.activeNodeIdx && state.activeNodeIdx < NODES.length - 1) state.activeNodeIdx++;
+  showScreen("play");
+};
+
+// =====================================================================
+// 10. SCREEN 7: ENDING SCREEN (POLAROID → SYNC → RUANG CERITA → AKSI)
+// =====================================================================
+function getProfile() {
+  const vals = Object.values(state.stats);
+  if (vals.some(v => v === 0)) return { title: "Pejuang Tangguh", cls: "pill-coral" };
+  if (Object.values(state.everZero).some(Boolean) || vals.some(v => v <= 2)) return { title: "Perancang Sadar", cls: "pill-gold" };
+  return { title: "Penjelajah Seimbang", cls: "pill-teal" };
+}
+
+function renderEnding() {
+  const prof = getProfile();
+  const av = AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
+  const orbsGot = state.orbs.filter(o => o.got).length;
+
+  // Auto-save local aggregate & trigger Sheets sync ONCE per completed playthrough
+  if (!state.endingSynced) {
+    state.endingSynced = true;
+    const agg = readJSON(LS_AGG_KEY, []);
+    const payload = buildPayload("game_complete", "");
+    agg.push({
+      ts: payload.timestamp, eventType: "game_complete",
+      kodeLokasi: payload.kodeLokasi, usia: payload.usia, lingkungan: payload.lingkungan,
+      preScore: payload.preScore, postScore: payload.postScore,
+      pilihanPos: payload.pilihanPos, tagTopik: ""
+    });
+    writeJSON(LS_AGG_KEY, agg);
+    sendToSheets(payload).then(() => { if (state.screen === "ending") renderEnding(); });
+  }
+
+  const queue = readJSON(LS_QUEUE_KEY, []);
+  const notes = readJSON(LS_NOTES_KEY, []);
+  const deltaTxt = (state.preScore !== null && state.postScore !== null)
+    ? `${state.preScore}/4 → ${state.postScore}/4 (${state.postScore - state.preScore >= 0 ? "+" : ""}${state.postScore - state.preScore})`
+    : "Kuis dilewati";
+
+  const statusBadge = state.syncLevel === "ok"
+    ? `<span class="pill pill-teal">Terkirim</span>`
+    : state.syncLevel === "pending"
+    ? `<span class="pill pill-gold">Antre Offline (${queue.length})</span>`
+    : `<span class="pill">Mode Lokal</span>`;
+
+  document.getElementById("ending-body").innerHTML = `
+    <!-- 1. KARTU POLAROID ENDING (24 TH) -->
+    <div class="polaroid-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="pill pill-gold">Polaroid Akhir · Usia 24 Th</span>
+        <span class="pill pill-sky">Orb ${orbsGot}/12</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;background:var(--surface);border-radius:14px;padding:12px;margin-bottom:10px;border:1.5px solid var(--well);">
+        <div style="width:74px;">${avatarSVG(av.id)}</div>
+        <svg width="54" height="54" viewBox="0 0 100 100" aria-hidden="true"><use href="#salamGenreSvg"></use></svg>
+      </div>
+      <div style="text-align:center;margin-bottom:10px;">
+        <div style="font-size:11.5px;font-weight:700;color:var(--ink-soft);">Profil Transisi Usia 24 Tahun</div>
+        <span class="pill ${prof.cls}" style="font-size:14px;padding:6px 14px;margin-top:4px;">${prof.title}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center;margin-bottom:10px;">
+        ${Object.values(STATS_META).map(m => `<div style="background:var(--cream);border:1.8px solid var(--ink);border-radius:10px;padding:5px 3px;font-size:11px;font-weight:800;">${m.icon}<br/>${state.stats[m.key]}/5</div>`).join("")}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--teal-soft);color:var(--teal-dark);padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:800;margin-bottom:10px;">
+        <span>Pre → Post: ${deltaTxt}</span>
+        <span>${state.catalystUsed ? "Katalis terpakai" : "Katalis utuh"}</span>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-gold btn-sm" onclick="window._downloadPolaroidPng()">Unduh Kartu PNG</button>
+        <button type="button" class="btn btn-cream btn-sm" onclick="window._copySummary()">Salin Ringkasan</button>
+      </div>
+    </div>
+
+    <!-- 2. PANEL STATUS SINKRONISASI PETA SUARA DIY -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <strong style="font-size:13px;">Sinkronisasi Peta Suara DIY</strong>
+        ${statusBadge}
+      </div>
+      <div style="font-size:11.5px;color:var(--ink-soft);margin-bottom:8px;">
+        Kode Sesi: <strong>${CONFIG.sessionCode || "Umum"}</strong> · Rekap agregat anonim tersimpan lokal.<br/>
+        Status: ${state.syncStatusText}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${queue.length > 0 ? `<button type="button" class="btn btn-gold btn-sm" onclick="retrySyncQueue()">Kirim Ulang Antrean (${queue.length})</button>` : ""}
+                ${IS_ADMIN ? `<button type="button" class="btn btn-cream btn-sm" onclick="openModal('modalPetaSuara','sync')">Atur Google Sheets</button>` : ""}
+
+      </div>
+    </div>
+
+    <!-- 3. KARTU RUANG CERITA (2 PILIHAN TEGAS + KOTAK SLA) -->
+    <div class="ruang-cerita-card">
+      <div class="rc-header">
+        <svg width="56" height="56" viewBox="0 0 80 80" style="flex-shrink:0;" aria-hidden="true"><use href="#counselorSvg"></use></svg>
+        <div>
+          <h3 style="margin:0 0 2px 0;font-size:18px;">Ruang Cerita</h3>
+          <p style="margin:0;font-size:12px;color:var(--ink-soft);">Pilih ruang yang paling nyaman untukmu saat ini.</p>
+        </div>
+      </div>
+
+      <div class="tab-row-2">
+        <button type="button" class="tab-btn ${state.rcTab === "lokal" ? "active" : ""}" onclick="state.rcTab='lokal';renderEnding();">Refleksi Pribadi (Lokal)</button>
+        <button type="button" class="tab-btn ${state.rcTab === "privat" ? "active" : ""}" onclick="state.rcTab='privat';renderEnding();">Lanjut Konsul &amp; Rujukan</button>
+      </div>
+
+      ${state.rcTab === "lokal" ? `
+        <div class="card-teal" style="font-size:11.5px;margin-bottom:10px;">
+          Tanpa nama, email, atau nomor HP. Teks ceritamu <strong>HANYA tersimpan lokal di HP ini</strong>; hanya 3 tag anonim yang dikirim ke Peta Suara DIY.
+        </div>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <div>
+            <label class="field-label" for="rcEnv">Lingkungan</label>
+            <select id="rcEnv" class="field-select">${ENV_OPTS.map(e => `<option value="${e}" ${state.envCat === e ? "selected" : ""}>${e}</option>`).join("")}</select>
+          </div>
+          <div>
+            <label class="field-label" for="rcAge">Rentang Usia</label>
+            <select id="rcAge" class="field-select">${AGE_OPTS.map(a => `<option value="${a}" ${state.ageCat === a ? "selected" : ""}>${a}</option>`).join("")}</select>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--ink-soft);margin-bottom:8px;">Catatan: Untuk peserta &lt;17 th di sekolah, sesi didampingi Guru BK.</div>
+        <label class="field-label" for="rcTopic">Topik Kekhawatiran</label>
+        <select id="rcTopic" class="field-select" style="margin-bottom:8px;">${TOPIC_OPTS.map(t => `<option value="${t}">${t}</option>`).join("")}</select>
+        <textarea id="rcText" class="field-textarea" placeholder="Tulis ceritamu dengan aman..."></textarea>
+        <button type="button" class="btn btn-teal btn-block" style="margin-top:10px;" onclick="window._saveLocalReflection()">Simpan Refleksi &amp; Kirim Tag Anonim</button>
+        ${state.rcSavedNotice ? `<div class="pill pill-teal" style="width:100%;justify-content:center;margin-top:8px;">Refleksi tersimpan lokal · Tag anonim tercatat!</div>` : ""}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+          <button type="button" class="btn btn-cream btn-sm" onclick="state.showLocalNotes=!state.showLocalNotes;renderEnding();">${state.showLocalNotes ? "Tutup" : "Lihat"} Refleksi Lokalku (${notes.length})</button>
+          ${notes.length ? `<button type="button" class="btn btn-coral btn-sm" onclick="writeJSON(LS_NOTES_KEY,[]);state.showLocalNotes=false;renderEnding();showToast('Refleksi lokal dihapus.');">Hapus</button>` : ""}
+        </div>
+        ${state.showLocalNotes ? `<div class="card-white" style="margin-top:8px;font-size:12px;">${notes.length ? notes.map(n => `<div style="padding:6px 0;border-bottom:1px solid var(--well);"><strong>[${n.age} · ${n.topic}]</strong><br/>${n.text}</div>`).join("") : "Belum ada refleksi tersimpan."}</div>` : ""}
+      ` : `
+        <p style="margin:6px 0 8px 0;font-size:12.2px;color:var(--ink-soft);">Konseling privat menggunakan kanal mitra terpisah berbasis persetujuan (<em>consent</em>). Untuk peserta &lt;17 th atau risiko keselamatan, berlaku <em>duty of care</em> bersama Guru BK / wali.</p>
+        <div class="card-white" style="margin-bottom:10px;padding:10px;">
+          <strong style="font-size:12.5px;">SLA Operasional Layanan</strong>
+          <table class="sla-table">
+            <thead><tr><th>Tingkat</th><th>Penanganan &amp; Target Respons</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pill pill-teal">Hijau</span></td><td><strong>Ringan / Edukasi:</strong> Konselor sebaya piket PIK-R mitra · target awal <strong>~1×24 jam</strong> hari kerja (<strong>~2×24 jam</strong> akhir pekan).</td></tr>
+              <tr><td><span class="pill pill-gold">Kuning</span></td><td><strong>Terarah / Berulang:</strong> Skrining awal + pengalihan lembut (<em>warm handoff</em>) ke Guru BK, Puskesmas PKPR, atau Satyagatra · respons awal <strong>~1×24 jam</strong>, rujukan <strong>~2–3 hari kerja</strong>.</td></tr>
+            </tbody>
+          </table>
+          <div style="font-size:11px;color:var(--ink-soft);margin-top:6px;"><strong>Jam Layanan Aktif:</strong> Senin–Sabtu, 09.00–20.00 WIB (bukan layanan 24/7).</div>
+        </div>
+        <button type="button" class="btn btn-teal btn-block" onclick="window._openPartnerChannel()">Buka Kanal Privat PIK-R Mitra</button>
+      `}
+
+      <!-- KOTAK PERINGATAN MERAH (ALWAYS VISIBLE BENEATH BOTH TABS) -->
+      <div class="card-coral" style="margin-top:12px;font-size:11.8px;color:#6e241c;">
+        <strong>Kondisi Kritis / Darurat:</strong> Jika menyangkut kekerasan, paksaan, atau pikiran menyakiti diri, kanal ini tidak dimonitor 24 jam. Segera hubungi orang dewasa tepercaya, Guru BK, atau datangi IGD / Puskesmas terdekat.
+      </div>
+    </div>
+
+    <!-- 4. AKSI LANJUTAN -->
+    <div class="card-gold">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-teal btn-sm" onclick="openModal('modalPetaSuara','grafik')">Lihat Peta Suara DIY</button>
+        <button type="button" class="btn btn-cream btn-sm" onclick="openModal('modalCheatsheet')">Buka Cheatsheet GenRe</button>
+      </div>
+      <button type="button" class="btn btn-gold btn-block btn-sm" onclick="showScreen('opening')">Main Lagi dari Awal</button>
+    </div>`;
+}
+
+window._saveLocalReflection = () => {
+  const env = document.getElementById("rcEnv").value;
+  const age = document.getElementById("rcAge").value;
+  const topic = document.getElementById("rcTopic").value;
+  const txt = document.getElementById("rcText").value.trim();
+
+  // Save free text STRICTLY to local device only
+  if (txt) {
+    const notes = readJSON(LS_NOTES_KEY, []);
+    notes.push({ ts: new Date().toISOString(), env, age, topic, text: txt.replace(/</g, "&lt;").replace(/>/g, "&gt;") });
+    writeJSON(LS_NOTES_KEY, notes);
+  }
+
+  // Save ONLY anonymous 3-tag metadata to aggregate store & Sheets
+  state.envCat = env; state.ageCat = age;
+  const agg = readJSON(LS_AGG_KEY, []);
+  const payload = buildPayload("tag_update", topic);
+  agg.push({
+    ts: payload.timestamp, eventType: "tag_update",
+    kodeLokasi: payload.kodeLokasi, usia: age, lingkungan: env,
+    preScore: null, postScore: null, pilihanPos: "", tagTopik: topic
+  });
+  writeJSON(LS_AGG_KEY, agg);
+  state.rcSavedNotice = true;
+  SFX.good(); updateNavIndicators();
+  sendToSheets(payload).then(() => { if (state.screen === "ending") renderEnding(); });
+  showToast("Refleksi tersimpan lokal; tag anonim tercatat!");
+  renderEnding();
+};
+
+window._openPartnerChannel = () => {
+  if (CONFIG.privateChannelUrl) {
+    window.open(CONFIG.privateChannelUrl, "_blank", "noopener,noreferrer");
+  } else {
+    showToast("Tautan kanal mitra belum diatur. Fasilitator dapat mengisi di tab Sync.");
+  }
+};
+
+window._copySummary = () => {
+  const txt = `TEMAN RENCANA — Mesin Waktu GenRe (17–24 th)\nProfil 24 th: ${getProfile().title}\nMental ${state.stats.mental}/5 · Masa Depan ${state.stats.future}/5 · Dompet ${state.stats.wallet}/5 · Kesehatan & Relasi ${state.stats.health}/5\nOrb Ilmu: ${state.orbs.filter(o=>o.got).length}/12 · Pre: ${state.preScore ?? "-"}/4 · Post: ${state.postScore ?? "-"}/4`;
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+    showToast("Ringkasan berhasil disalin!");
+  } catch (e) { showToast("Gagal menyalin ringkasan."); }
+};
+
+window._downloadPolaroidPng = () => {
+  try {
+    const c = document.createElement("canvas"); c.width = 720; c.height = 840;
+    const x = c.getContext("2d");
+    x.fillStyle = "#fdfaf3"; x.fillRect(0, 0, 720, 840);
+    x.strokeStyle = "#2c2a29"; x.lineWidth = 8; x.strokeRect(20, 20, 680, 800);
+    x.fillStyle = "#f5efe2"; x.fillRect(52, 54, 616, 420);
+    drawSalamGenreHand(x, 360, 260, 2.2, 0);
+    x.fillStyle = "#2c2a29"; x.font = "bold 32px Georgia, serif"; x.textAlign = "center";
+    x.fillText("TEMAN RENCANA · Usia 24 Th", 360, 540);
+    x.fillStyle = "#2e7a78"; x.font = "bold 28px system-ui, sans-serif";
+    x.fillText(getProfile().title, 360, 594);
+    x.fillStyle = "#2c2a29"; x.font = "bold 22px system-ui, sans-serif";
+    x.fillText(`Mental ${state.stats.mental}/5  ·  Masa Depan ${state.stats.future}/5`, 360, 662);
+    x.fillText(`Dompet ${state.stats.wallet}/5  ·  Kesehatan & Relasi ${state.stats.health}/5`, 360, 704);
+    x.fillStyle = "#5c5650"; x.font = "18px system-ui, sans-serif";
+    x.fillText("Arutala Adiwangsa · Duta GenRe DIY 2027", 360, 766);
+    const a = document.createElement("a");
+    a.href = c.toDataURL("image/png"); a.download = "polaroid_teman_rencana_24th.png";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    showToast("Kartu Polaroid PNG diunduh!");
+  } catch (e) { showToast("Unduhan PNG dibatasi oleh browser/previewer."); }
+};
+
+// =====================================================================
+// 11. MODALS: #modalCheatsheet & #modalPetaSuara
+// =====================================================================
+function renderCheatsheetModal() {
+  document.getElementById("csTab1").classList.toggle("active", state.csTab === "inti");
+  document.getElementById("csTab2").classList.toggle("active", state.csTab === "gizi");
+  document.getElementById("csBody1").classList.toggle("hidden", state.csTab !== "inti");
+  document.getElementById("csBody2").classList.toggle("hidden", state.csTab !== "gizi");
+
+  document.getElementById("csBody1").innerHTML = `
+    <div style="text-align:center;"><svg width="70" height="70" viewBox="0 0 100 100"><use href="#salamGenreSvg"></use></svg></div>
+    <div class="card-teal" style="font-size:12.2px;"><strong>5 Transisi Kehidupan Remaja:</strong> Melanjutkan Sekolah · Mencari Pekerjaan · Mempraktikkan Hidup Sehat (semua usia) · Persiapan Berkeluarga · Menjadi Anggota Masyarakat.</div>
+    <div class="card-white" style="font-size:12.2px;"><strong>Triad KRR:</strong> Cegah seks pranikah, HIV/AIDS &amp; IMS, serta NAPZA (termasuk vape).<br/><strong>PUP:</strong> Usia ideal menikah umum ~21 th P / ~25 th L.</div>
+    <div class="card-gold" style="font-size:12px;"><strong>10 Life Skills:</strong> Kesadaran diri, empati, berpikir kritis, kreatif, pemecahan masalah, pengambilan keputusan, komunikasi efektif, interpersonal, kelola emosi &amp; stres.</div>
+    <div class="card-white" style="font-size:12px;"><strong>5 Program Bangga Kencana:</strong> <strong>GENTING</strong>, <strong>TAMASYA</strong>, <strong>GATI</strong>, <strong>Sidaya</strong>, dan <strong>Tentang Kita</strong>.</div>`;
+
+  document.getElementById("csBody2").innerHTML = `
+    <div class="card-gold" style="font-size:12.2px;"><strong>#JedaTehTTD:</strong> Beri jeda 1–2 jam antara minum teh/kopi dan makan siang/TTD agar penyerapan zat besi tidak terhambat (cegah anemia hulu).</div>
+    <div class="card-teal" style="font-size:12.2px;"><strong>GESI &amp; Anti-Stigma:</strong> Semua remaja berhak ruang aman tanpa stigma terkait gender, disabilitas, atau status HIV/AIDS.</div>
+    <div class="card-white" style="font-size:12.2px;"><strong>Literasi Finansial &amp; Digital:</strong> Waspada FOMO, paylater konsumtif, pinjol ilegal, judol, serta jaga privasi digital.</div>
+    <div class="card-coral" style="font-size:12px;"><strong>Etika &amp; Rujukan:</strong> Refleksi lokal tersimpan hanya di HP pengguna; <em>Peta Suara DIY</em> hanya memuat data agregat anonim. Rujukan aman: PIK-R mitra → Guru BK / Puskesmas PKPR / Satyagatra.</div>`;
+}
+
+function svgBars(items, color) {
+  if (!items.length) return `<p style="margin:0;font-size:12px;color:var(--ink-soft);">Belum ada data. Klik <strong>Muat Data Demo (30)</strong>.</p>`;
+  const max = Math.max(1, ...items.map(i => i.v));
+  return items.map(i => `<div style="margin-bottom:6px;"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;"><span>${i.k}</span><span>${i.v}</span></div><svg width="100%" height="10" style="background:var(--well);border-radius:99px;display:block;"><rect width="${Math.round((i.v/max)*100)}%" height="10" rx="5" fill="${color}"/></svg></div>`).join("");
+}
+
+function renderPetaSuaraModal() {  if (!IS_ADMIN && state.psTab === "sync") state.psTab = "grafik";
+
+  document.getElementById("psTabGrafik").classList.toggle("active", state.psTab === "grafik");
+  document.getElementById("psTabSync").classList.toggle("active", state.psTab === "sync");
+  document.getElementById("psTabSla").classList.toggle("active", state.psTab === "sla");
+  const body = document.getElementById("psBody");
+
+  if (state.psTab === "grafik") {
+    const agg = readJSON(LS_AGG_KEY, []);
+    const countBy = key => {
+      const m = {}; agg.forEach(r => { if (r[key]) m[r[key]] = (m[r[key]] || 0) + 1; });
+      return Object.entries(m).map(([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v).slice(0, 6);
+    };
+    let preS = 0, postS = 0, qC = 0;
+    const ch = { A: 0, B: 0, C: 0 };
+    agg.forEach(r => {
+      if (typeof r.preScore === "number" && typeof r.postScore === "number") { preS += r.preScore; postS += r.postScore; qC++; }
+      if (r.pilihanPos) r.pilihanPos.split("|").forEach(p => { const l = p.split(":")[1]; if (ch[l] !== undefined) ch[l]++; });
+    });
+    body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="pill pill-sky">Filter Sesi: ${CONFIG.sessionCode || "Semua"}</span>
+        <span class="pill pill-teal">${agg.length} Responden</span>
+      </div>
+      <div class="grid-2">
+        <div class="card-gold" style="text-align:center;"><div style="font-size:11px;font-weight:800;">Rata-rata Pre → Post</div><div style="font-size:20px;font-weight:900;">${qC ? (preS/qC).toFixed(1) : "—"} → ${qC ? (postS/qC).toFixed(1) : "—"}</div></div>
+        <div class="card-teal" style="text-align:center;"><div style="font-size:11px;font-weight:800;">Pilihan A / B / C</div><div style="font-size:18px;font-weight:900;">${ch.A} / ${ch.B} / ${ch.C}</div></div>
+      </div>
+      <div class="card-white"><strong style="font-size:12px;">Rentang Usia</strong>${svgBars(countBy("usia"), "#73609e")}</div>
+      <div class="card-white"><strong style="font-size:12px;">Lingkungan</strong>${svgBars(countBy("lingkungan"), "#4a82a8")}</div>
+      <div class="card-white"><strong style="font-size:12px;">Topik Kekhawatiran</strong>${svgBars(countBy("tagTopik"), "#2e7a78")}</div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-gold btn-sm" onclick="window._loadDemo30()">Muat Data Demo (30)</button>
+        <button type="button" class="btn btn-teal btn-sm" onclick="window._exportCsv()">Unduh CSV Anonim</button>
+      </div>
+      <button type="button" class="btn btn-coral btn-sm btn-block" onclick="writeJSON(LS_AGG_KEY,[]);updateNavIndicators();renderPetaSuaraModal();showToast('Data agregat direset.');">Reset Data</button>`;
+  } else if (state.psTab === "sync") {
+    const queue = readJSON(LS_QUEUE_KEY, []);
+    body.innerHTML = `
+      <div class="card-white">
+        <label class="field-label" for="cfgUrl">URL Web App Apps Script</label>
+        <input id="cfgUrl" class="field-input" style="font-size:12.5px;margin-bottom:8px;" placeholder="https://script.google.com/macros/s/.../exec" value="${CONFIG.webhookUrl}" />
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div><label class="field-label" for="cfgSesi">Kode Sesi / Lokasi Default</label><input id="cfgSesi" class="field-input" style="font-size:12.5px;" placeholder="SMA-01" value="${CONFIG.sessionCode}" /></div>
+          <div><label class="field-label" for="cfgAkses">Kode Akses</label><input id="cfgAkses" class="field-input" style="font-size:12.5px;" value="${CONFIG.accessCode}" /></div>
+        </div>
+        <label class="field-label" for="cfgChannel">URL Kanal Privat Konseling (WA Business / Form)</label>
+        <input id="cfgChannel" class="field-input" style="font-size:12.5px;margin-bottom:10px;" placeholder="https://wa.me/... atau link Google Form privat" value="${CONFIG.privateChannelUrl}" />
+        <div class="grid-2" style="margin-bottom:6px;">
+          <button type="button" class="btn btn-teal btn-sm" onclick="window._saveConfig()">Simpan Pengaturan</button>
+          <button type="button" class="btn btn-gold btn-sm" onclick="window._testPing()">Uji Kirim (Test Ping)</button>
+        </div>
+        <button type="button" class="btn btn-cream btn-sm btn-block" onclick="retrySyncQueue()">Kirim Ulang Antrean (${queue.length} tertunda)</button>
+      </div>
+      <div class="card">
+        <strong style="font-size:12px;">Langkah Setup Google Sheets (4 Langkah)</strong>
+        <ol style="margin:4px 0 8px 0;padding-left:18px;font-size:11.5px;">
+          <li>Buat Google Sheet dengan tab bernama <code>Rekap</code>.</li>
+          <li>Buka <em>Extensions → Apps Script</em>, salin &amp; tempel kode di bawah.</li>
+          <li>Klik <em>Deploy → Web app</em> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>).</li>
+          <li>Salin URL Web App ke kolom di atas lalu klik <strong>Simpan Pengaturan</strong>.</li>
+        </ol>
+        <pre class="code-box" id="appsScriptCode">${APPS_SCRIPT_SNIPPET}</pre>
+        <button type="button" class="btn btn-cream btn-sm btn-block" onclick="window._copyScript()">Salin Kode</button>
+      </div>`;
+  } else {
+    body.innerHTML = `
+      <div class="card-teal" style="font-size:12px;"><strong>3 Gudang Data Terpisah:</strong>
+        <ul style="margin:4px 0 0 0;padding-left:18px;">
+          <li><strong>Gudang 1 — Peta Suara Agregat:</strong> Hanya usia, lingkungan, kode sesi, skor Pre/Post, pilihan A/B/C &amp; tag topik.</li>
+          <li><strong>Gudang 2 — Kanal Privat Konselor:</strong> Terpisah total, berbasis <em>consent</em> &amp; akun piket resmi.</li>
+          <li><strong>Refleksi Lokal HP:</strong> Teks curhat bebas hanya tersimpan di perangkat pemain.</li>
+        </ul>
+      </div>
+      <table class="sla-table">
+        <thead><tr><th>Level</th><th>Kondisi</th><th>Penanggung Jawab</th><th>Target SLA</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill pill-teal">Hijau</span></td><td>Ringan / Edukasi</td><td>Konselor sebaya PIK-R mitra</td><td>~1×24 jam hari kerja (~2×24 jam akhir pekan)</td></tr>
+          <tr><td><span class="pill pill-gold">Kuning</span></td><td>Terarah / Berulang</td><td>Warm handoff ke Guru BK / PKPR / Satyagatra</td><td>Awal ~1×24 jam, rujukan ~2–3 hari kerja</td></tr>
+          <tr><td><span class="pill pill-coral">Merah</span></td><td>Kekerasan / Paksaan / Menyakiti diri</td><td>Orang dewasa tepercaya / IGD / Puskesmas</td><td>Segera (bukan antrean form anonim)</td></tr>
+        </tbody>
+      </table>
+      <div class="card-coral" style="font-size:11.5px;"><strong>Duty of Care:</strong> Untuk peserta &lt;17 th di sekolah atau kondisi berbahaya, keselamatan selalu diutamakan dengan melibatkan Guru BK/wali atau tenaga profesional.</div>`;
+  }
+}
+
+window._saveConfig = () => {
+  CONFIG.webhookUrl = document.getElementById("cfgUrl").value.trim();
+  CONFIG.sessionCode = document.getElementById("cfgSesi").value.trim();
+  CONFIG.accessCode = document.getElementById("cfgAkses").value.trim() || DEFAULT_ACCESS_CODE;
+  CONFIG.privateChannelUrl = document.getElementById("cfgChannel").value.trim();
+  writeJSON(LS_CONFIG_KEY, CONFIG);
+  updateNavIndicators();
+  showToast("Pengaturan Sync & Kanal disimpan!");
+};
+window._testPing = async () => {
+  window._saveConfig();
+  const ok = await sendToSheets(buildPayload("test_ping", "Test Ping"));
+  showToast(ok ? "Test ping terkirim (no-cors) — cek tab Rekap!" : "Test ping masuk antrean / Mode Lokal.");
+  renderPetaSuaraModal();
+};
+window._copyScript = () => {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = APPS_SCRIPT_SNIPPET; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+    showToast("Kode Apps Script berhasil disalin!");
+  } catch (e) { showToast("Gagal menyalin kode."); }
+};
+window._loadDemo30 = () => {
+  const demo = Array.from({ length: 30 }, (_, i) => ({
+    ts: new Date(Date.now() - i * 3600000).toISOString(),
+    eventType: "game_complete", kodeLokasi: i % 2 === 0 ? "SMA-01" : "KAMPUS-02",
+    usia: AGE_OPTS[i % AGE_OPTS.length], lingkungan: ENV_OPTS[i % ENV_OPTS.length],
+    preScore: 1 + (i % 2), postScore: 3 + (i % 2),
+    pilihanPos: i % 3 === 0 ? "pos1:C|pos2:C|pos3:C" : "pos1:A|pos2:C|pos3:C",
+    tagTopik: TOPIC_OPTS[i % TOPIC_OPTS.length]
+  }));
+  writeJSON(LS_AGG_KEY, demo); updateNavIndicators(); SFX.good(); renderPetaSuaraModal();
+  showToast("30 data demo anonim dimuat!");
+};
+window._exportCsv = () => {
+  try {
+    const agg = readJSON(LS_AGG_KEY, []);
+    if (!agg.length) { showToast("Belum ada data agregat."); return; }
+    const rows = ["timestamp,eventType,kodeLokasi,usia,lingkungan,preScore,postScore,pilihanPos,tagTopik",
+      ...agg.map(r => `"${r.ts}","${r.eventType||""}","${r.kodeLokasi||""}","${r.usia||""}","${r.lingkungan||""}",${r.preScore??""},${r.postScore??""},"${r.pilihanPos||""}","${r.tagTopik||""}"`)];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" }));
+    a.download = "peta_suara_remaja_diy_anonim.csv";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    showToast("CSV agregat anonim berhasil diunduh!");
+  } catch (e) { showToast("Unduhan CSV dibatasi oleh browser/previewer."); }
+};
+
+// =====================================================================
+// 12. 60FPS MAIN LOOP & SAFE EVENT BINDING
+// =====================================================================
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min((now - lastT) / 1000, 0.05);
+  lastT = now; const t = now / 1000;
+
+  if (state.screen === "opening") {
+    drawOpening(t);
+  } else if (state.screen === "play" || state.screen === "scenario") {
+    if (state.screen === "play" && !state.modalOpen) {
+      let ix = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      let iy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+      if (ix || iy) state.player.autoQueue = [];
+      else if (state.player.autoQueue.length > 0) {
+        const tgt = state.player.autoQueue[0];
+        const dx = tgt.x - state.player.x, dy = tgt.y - state.player.y, d = Math.hypot(dx, dy);
+        if (d > 10) { ix = dx / d; iy = dy / d; }
+        else { state.player.autoQueue.shift(); if (tgt.autoOpen && !state.player.autoQueue.length) interactNearest(); }
+      }
+      if (ix || iy) {
+        const len = Math.hypot(ix, iy); ix /= len; iy /= len;
+        state.player.x = Math.max(48, Math.min(WORLD_W - 48, state.player.x + ix * 235 * dt));
+        state.player.y = Math.max(48, Math.min(WORLD_H - 48, state.player.y + iy * 235 * dt));
+        state.player.walk += dt * 11;
+      } else state.player.walk = 0;
+
+      if (state.player.invuln > 0) state.player.invuln -= dt;
+      state.sora.x += (state.player.x - 28 - state.sora.x) * Math.min(1, dt * 6);
+      state.sora.y += (state.player.y - 8 - state.sora.y) * Math.min(1, dt * 6);
+
+      state.orbs.forEach(o => {
+        if (!o.got && Math.hypot(o.x - state.player.x, o.y - state.player.y) < 30) {
+          o.got = true; SFX.orb(); updateHUD(); showToast("Orb Ilmu: " + o.tip);
+        }
+      });
+      state.shadows.forEach(sh => {
+        sh.x += sh.vx * dt;
+        if (sh.x < sh.minX || sh.x > sh.maxX) sh.vx *= -1;
+        if (state.player.invuln <= 0 && Math.hypot(sh.x - state.player.x, sh.y - state.player.y) < 28) {
+          state.player.invuln = 2.4;
+          state.stats.mental = Math.max(0, state.stats.mental - 1);
+          if (state.stats.mental === 0) state.everZero.mental = true;
+          SFX.bump(); updateHUD(); showToast(`Tersentuh ${sh.label}: Mental -1 (ambil napas dulu ya).`);
+        }
+      });
+      const found = NODES.find(n => Math.hypot(n.x - state.player.x, n.y - state.player.y) < 58) || null;
+      state.nearNode = found;
+      document.getElementById("btn-aksi").classList.toggle("near", !!found);
+      const act = NODES[Math.min(NODES.length - 1, state.activeNodeIdx)];
+      const dist = Math.max(0, Math.round(Math.hypot(act.x - state.player.x, act.y - state.player.y) / 14));
+      document.getElementById("obj-dist").textContent = dist <= 4 ? "Dekat! Tekan Aksi" : `${dist} langkah lagi`;
+    }
+
+    state.cam.x += (state.player.x - state.cam.x) * Math.min(1, dt * 7);
+    state.cam.y += (state.player.y - state.cam.y) * Math.min(1, dt * 7);
+    gctx.clearRect(0, 0, vw, vh);
+    gctx.save(); gctx.translate(vw / 2 - state.cam.x, vh / 2 - state.cam.y); drawWorld(t); gctx.restore();
+    gctx.fillStyle = LIGHTING[Math.min(LIGHTING.length - 1, state.activeNodeIdx)]; gctx.fillRect(0, 0, vw, vh);
+
+    const act = NODES[Math.min(NODES.length - 1, state.activeNodeIdx)];
+    const dx = act.x - state.player.x, dy = act.y - state.player.y;
+    if (Math.hypot(dx, dy) > 85 && state.screen === "play") {
+      const ang = Math.atan2(dy, dx);
+      gctx.save();
+      gctx.translate(vw / 2 - state.cam.x + state.player.x + Math.cos(ang) * 44, vh / 2 - state.cam.y + state.player.y + Math.sin(ang) * 44);
+      gctx.rotate(ang);
+      gctx.fillStyle = "#f5cd6d"; gctx.strokeStyle = "#2c2a29"; gctx.lineWidth = 2;
+      gctx.beginPath(); gctx.moveTo(10, 0); gctx.lineTo(-7, -6); gctx.lineTo(-3, 0); gctx.lineTo(-7, 6); gctx.closePath();
+      gctx.fill(); gctx.stroke(); gctx.restore();
+    }
+    drawMinimap();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+document.addEventListener("DOMContentLoaded", () => {
+  updateNavIndicators();
+  if (!IS_ADMIN) {
+    document.getElementById("btnOpenSync")?.classList.add("hidden");
+    const tabSync = document.getElementById("psTabSync");
+    if (tabSync) {
+      tabSync.classList.add("hidden");
+      if (tabSync.parentElement) tabSync.parentElement.style.gridTemplateColumns = "1fr 1fr";
+    }
+  }
+  document.getElementById("btnBrandHome").addEventListener("click", () => { closeAllModals(); showScreen("opening"); });
+  document.getElementById("btnOpenCheatsheet").addEventListener("click", () => openModal("modalCheatsheet"));
+  document.getElementById("btnOpenPetaSuara").addEventListener("click", () => openModal("modalPetaSuara", "grafik"));
+  document.getElementById("btnOpenSync").addEventListener("click", () => openModal("modalPetaSuara", "sync"));
+  document.getElementById("btnAudioToggle").addEventListener("click", toggleAudio);
+  document.getElementById("btnHudMute").addEventListener("click", toggleAudio);
+
+  document.getElementById("csTab1").addEventListener("click", () => { state.csTab = "inti"; renderCheatsheetModal(); });
+  document.getElementById("csTab2").addEventListener("click", () => { state.csTab = "gizi"; renderCheatsheetModal(); });
+  document.getElementById("psTabGrafik").addEventListener("click", () => { state.psTab = "grafik"; renderPetaSuaraModal(); });
+  document.getElementById("psTabSync").addEventListener("click", () => { state.psTab = "sync"; renderPetaSuaraModal(); });
+  document.getElementById("psTabSla").addEventListener("click", () => { state.psTab = "sla"; renderPetaSuaraModal(); });
+
+  document.getElementById("btnStartFlow").addEventListener("click", () => { state.quizIdx = 0; state.quizScore = 0; showScreen("pretest"); });
+  document.getElementById("btnDirectMateri").addEventListener("click", () => { state.preScore = null; state.slideIdx = 0; showScreen("materi"); });
+  document.getElementById("btn-autowalk").addEventListener("click", triggerAutoWalk);
+  document.getElementById("btn-aksi").addEventListener("click", interactNearest);
+
+  document.querySelectorAll(".modal-close").forEach(b => b.addEventListener("click", () => closeModal(b.getAttribute("data-close"))));
+  document.querySelectorAll(".modal-backdrop").forEach(bd => bd.addEventListener("click", e => { if (e.target === bd) closeModal(bd.id); }));
+
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeAllModals();
+    if (state.modalOpen || state.screen !== "play") return;
+    const k = e.key.toLowerCase();
+    if (k === "w" || k === "arrowup") keys.up = true;
+    if (k === "s" || k === "arrowdown") keys.down = true;
+    if (k === "a" || k === "arrowleft") keys.left = true;
+    if (k === "d" || k === "arrowright") keys.right = true;
+    if (k === " " || k === "e" || k === "enter") interactNearest();
+  });
+  window.addEventListener("keyup", e => {
+    const k = e.key.toLowerCase();
+    if (k === "w" || k === "arrowup") keys.up = false;
+    if (k === "s" || k === "arrowdown") keys.down = false;
+    if (k === "a" || k === "arrowleft") keys.left = false;
+    if (k === "d" || k === "arrowright") keys.right = false;
+  });
+
+  document.querySelectorAll(".dpad button").forEach(b => {
+    const d = b.getAttribute("data-dir");
+    const on = e => { e.preventDefault(); keys[d] = true; b.classList.add("active"); };
+    const off = e => { e.preventDefault(); keys[d] = false; b.classList.remove("active"); };
+    b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off);
+    b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
+  });
+});
+</script>
+</body>
+</html>
